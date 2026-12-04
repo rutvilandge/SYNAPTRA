@@ -1,0 +1,42 @@
+{
+  "name": "synaptra",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/web",
+    "apps/api",
+    "packages/shared"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c yellow,cyan \"npm run dev --workspace @synaptra/api\" \"npm run dev --workspace @synaptra/web\"",
+    "build": "npm run build --workspace @synaptra/shared && npm run build --workspace @synaptra/api && npm run build --workspace @synaptra/web",
+    "lint": "eslint .",
+    "typecheck": "npm run build --workspace @synaptra/shared && npm run typecheck --workspace @synaptra/api && npm run typecheck --workspace @synaptra/web",
+    "test": "npm run test --workspace @synaptra/api && npm run test --workspace @synaptra/web",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "check:integrations": "npm run integrations:check --workspace @synaptra/api"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "@types/react": "^18.3.32",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.22.0",
+    "eslint-config-prettier": "^10.1.1",
+    "globals": "^16.0.0",
+    "postcss": "^8.5.3",
+    "prettier": "^3.5.3",
+    "prisma": "^6.19.0",
+    "typescript-eslint": "^8.26.1"
+  },
+  "dependencies": {
+    "@google/genai": "^3.7.0",
+    "@prisma/client": "^6.19.0",
+    "braces": "^3.0.3",
+    "encodeurl": "^2.0.3",
+    "negotiator": "^1.1.0",
+    "picomatch": "^4.0.7",
+    "postcss-selector-parser": "^6.1.6"
+  }
+}

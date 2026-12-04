@@ -1,0 +1,188 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum DocumentStatus {
+  UPLOADED
+  PROCESSING
+  READY
+  FAILED
+}
+
+model User {
+  id          String               @id // Neon Auth subject; no local password storage
+  email       String?              @unique
+  displayName String?
+  memberships WorkspaceMembership[]
+  activityLogs ActivityLog[]
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+}
+
+model Workspace {
+  id          String               @id @default(cuid())
+  name        String
+  memberships WorkspaceMembership[]
+  documents   Document[]
+  conversations Conversation[]
+  retrievalRecords RetrievalRecord[]
+  evaluationDatasets EvaluationDataset[]
+  activityLogs ActivityLog[]
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+}
+
+model WorkspaceMembership {
+  workspaceId String
+  userId      String
+  role        String   @default("member")
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+
+  @@id([workspaceId, userId])
+  @@index([userId])
+}
+
+model Document {
+  id          String         @id @default(cuid())
+  workspaceId String
+  name        String
+  mimeType    String
+  checksum    String
+  storageKey  String
+  storageData Bytes?
+  status      DocumentStatus @default(UPLOADED)
+  error       String?
+  pageCount   Int?
+  workspace   Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  chunks      DocumentChunk[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@unique([workspaceId, checksum])
+  @@index([workspaceId, createdAt])
+  @@index([workspaceId, status])
+}
+
+model DocumentChunk {
+  id         String   @id @default(cuid())
+  documentId String
+  ordinal    Int
+  pageNumber Int?
+  content    String
+  embedding  Unsupported("vector(768)")?
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  citations  Citation[]
+  createdAt  DateTime @default(now())
+
+  @@unique([documentId, ordinal])
+  @@index([documentId, pageNumber])
+}
+
+model Conversation {
+  id          String    @id @default(cuid())
+  workspaceId String
+  title       String?
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  messages    Message[]
+  retrievals  RetrievalRecord[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([workspaceId, updatedAt])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  role           String
+  content        String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  citations      Citation[]
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+model Citation {
+  id                String         @id @default(cuid())
+  messageId         String
+  documentChunkId   String
+  claim             String?
+  verified          Boolean        @default(false)
+  message           Message        @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  documentChunk     DocumentChunk  @relation(fields: [documentChunkId], references: [id], onDelete: Cascade)
+  createdAt         DateTime       @default(now())
+
+  @@index([messageId])
+  @@index([documentChunkId])
+}
+
+model RetrievalRecord {
+  id          String   @id @default(cuid())
+  workspaceId String
+  conversationId String?
+  query       String
+  method      String
+  resultIds   String[]
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  conversation Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+
+  @@index([workspaceId, createdAt])
+}
+
+model EvaluationDataset {
+  id          String            @id @default(cuid())
+  workspaceId String
+  name        String
+  workspace   Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  items       EvaluationItem[]
+  runs        EvaluationRun[]
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([workspaceId, createdAt])
+}
+
+model EvaluationItem {
+  id                    String           @id @default(cuid())
+  datasetId             String
+  question              String
+  expectedAnswer        String?
+  expectedDocumentIds   String[]
+  dataset               EvaluationDataset @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+
+  @@index([datasetId])
+}
+
+model EvaluationRun {
+  id        String          @id @default(cuid())
+  datasetId String
+  status    String          @default("queued")
+  metrics   Json?
+  dataset   EvaluationDataset @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  createdAt DateTime        @default(now())
+
+  @@index([datasetId, createdAt])
+}
+
+model ActivityLog {
+  id          String   @id @default(cuid())
+  workspaceId String
+  userId      String?
+  action      String
+  details     Json?
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+
+  @@index([workspaceId, createdAt])
+}

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.vercel/
+.env
+.env.*
+!.env.example
+coverage/
+.DS_Store
+npm-debug.log*
+
+.vercel
+.env*
