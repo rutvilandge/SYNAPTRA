@@ -3,7 +3,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "apps/web/dist",
   "functions": {
-    "api/index.ts": { "includeFiles": "apps/api/dist/**" }
+    "api/index.js": { "includeFiles": "apps/api/dist/**" }
   },
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index" },
