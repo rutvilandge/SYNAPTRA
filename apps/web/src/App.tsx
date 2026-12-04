@@ -67,7 +67,7 @@ function NetworkArt() {
     </svg>
     {nodes.map((node, i) => <motion.div key={node.label} className={`knowledge-node ${node.cls}`} style={{ left: `${node.x}%`, top: `${node.y}%` }} animate={reduceMotion ? false : { y: [0, i % 2 ? -8 : 7, 0] }} transition={{ duration: 4 + (i % 3), repeat: Infinity, ease: 'easeInOut', delay: i * 0.18 }}>{node.label}</motion.div>)}
     <div className="art-label label-top">A connected body of knowledge</div><div className="art-label label-bottom"><span className="live-dot" /> Evidence, in context <span className="label-rule" /></div>
-    <div className="art-note note-left"><BookOpen size={13} /> 128 passages</div><div className="art-note note-right"><Network size={13} /> Connected meaning</div>
+    <div className="art-note note-left"><BookOpen size={13} /> Knowledge library</div><div className="art-note note-right"><Network size={13} /> Connected meaning</div>
   </div>;
 }
 
@@ -115,7 +115,7 @@ function Architecture() {
     <div className="architecture-board"><div className="architecture-ingest"><div className="arch-lane-label">01 <span>DOCUMENT INGESTION</span></div><div className="ingest-flow"><div className="arch-source"><FileText /><span>Documents<small>PDF · DOCX · TXT</small></span></div><ArrowRight /><div className="arch-process"><span>Extract &amp; chunk</span><small>Structure-aware passages</small></div><ArrowRight /><div className="arch-process"><span>Generate embeddings</span><small>Semantic representation</small></div><ArrowRight /><div className="arch-database"><Layers3 /><span>PostgreSQL <small>+ pgvector</small></span></div></div></div>
       <div className="arch-connector"><span className="connector-dot" /><span /><span className="connector-dot" /></div>
       <div className="architecture-retrieve"><div className="arch-lane-label">02 <span>QUESTION &amp; RETRIEVAL</span></div><div className="retrieve-flow"><div className="query-card"><span className="query-icon"><CircleHelp size={16} /></span><span>Your question<small>Natural-language query</small></span></div><div className="query-stages">{stages.map((stage, i) => <div className="query-stage" key={stage}><span className="stage-index">{String(i + 1).padStart(2, '0')}</span><span>{stage}</span>{i === 1 && <span className="stage-merge">semantic + keyword</span>}</div>)}</div><div className="grounded-result"><span className="result-check"><Check size={16} /></span><span>Grounded answer<small>With source-linked evidence</small></span><ArrowUpRight size={16} /></div></div></div>
-      <div className="arch-board-foot"><span><span className="live-dot" /> Each handoff is traceable</span><span>Conceptual system diagram · Integrations not yet connected</span></div>
+      <div className="arch-board-foot"><span><span className="live-dot" /> Each handoff is traceable</span><span>SYNAPTRA retrieval architecture</span></div>
     </div>
   </div></section>;
 }
@@ -130,11 +130,11 @@ function Technology() {
 }
 
 function FinalCTA() {
-  return <section className="final-cta" id="get-started"><div className="cta-ornament cta-ornament-one" /><div className="cta-ornament cta-ornament-two" /><div className="page-shell cta-content"><div className="eyebrow eyebrow-light"><span className="eyebrow-line" /> YOUR NEXT QUESTION IS WAITING</div><h2>Turn your documents<br />into knowledge you<br />can <em>explore.</em></h2><p>A more considered way to find the signal in everything you know.</p><a href="#product" className="button button-cream">Get started <ArrowUpRight size={16} /></a><span className="cta-note">SYNAPTRA is in development</span></div></section>;
+  return <section className="final-cta" id="get-started"><div className="cta-ornament cta-ornament-one" /><div className="cta-ornament cta-ornament-two" /><div className="page-shell cta-content"><div className="eyebrow eyebrow-light"><span className="eyebrow-line" /> YOUR NEXT QUESTION IS WAITING</div><h2>Turn your documents<br />into knowledge you<br />can <em>explore.</em></h2><p>A more considered way to find the signal in everything you know.</p><Link to="/auth" className="button button-cream">Get started <ArrowUpRight size={16} /></Link><span className="cta-note">Bring your documents. Keep the evidence close.</span></div></section>;
 }
 
 function Footer() {
-  return <footer className="site-footer"><div className="page-shell"><div className="footer-main"><div className="footer-brand"><Wordmark light /><p>An evidence-first knowledge system<br />for the questions that matter.</p></div><div className="footer-column"><span>EXPLORE</span><a href="#product">Product preview</a><a href="#features">Features</a><a href="#how-it-works">How it works</a><a href="#architecture">RAG architecture</a></div><div className="footer-column"><span>FOUNDATION</span><a href="#technology">Technology</a><a href="#technology">Retrieval</a><a href="#technology">Trust &amp; evidence</a><a href="#technology">GitHub <ArrowUpRight size={12} /></a></div><div className="footer-signoff"><span className="footer-sigil">S.</span><span>KNOWLEDGE, CONNECTED.</span></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} SYNAPTRA</span><span>Thoughtfully built for evidence-led work.</span><a href="#top">Back to top ↑</a></div></div></footer>;
+  return <footer className="site-footer"><div className="page-shell"><div className="footer-main"><div className="footer-brand"><Wordmark light /><p>An evidence-first knowledge system<br />for the questions that matter.</p></div><div className="footer-column"><span>EXPLORE</span><a href="#product">Product preview</a><a href="#features">Features</a><a href="#how-it-works">How it works</a><a href="#architecture">RAG architecture</a></div><div className="footer-column"><span>FOUNDATION</span><a href="#technology">Technology</a><a href="#technology">Retrieval</a><a href="#technology">Trust &amp; evidence</a><a href="https://github.com/rutvilandge/SYNAPTRA" target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={12} /></a></div><div className="footer-signoff"><span className="footer-sigil">S.</span><span>KNOWLEDGE, CONNECTED.</span></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} SYNAPTRA</span><span>Thoughtfully built for evidence-led work.</span><a href="#top">Back to top ↑</a></div></div></footer>;
 }
 
 function LandingPage() {
