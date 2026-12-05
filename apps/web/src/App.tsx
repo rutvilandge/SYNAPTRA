@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import {
   ArrowDown, ArrowDownRight, ArrowRight, ArrowUpRight, BookOpen, Boxes, Check,
   CircleHelp, FileText, Fingerprint, GitBranch, Layers3, Menu,
-  Network, Quote, ScanSearch, Search, ShieldCheck, Sparkles, Workflow, X,
+  Quote, ScanSearch, Search, ShieldCheck, Sparkles, Workflow, X,
 } from 'lucide-react';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import { AuthPage } from './auth/AuthPage';
@@ -53,21 +53,33 @@ function Header() {
   </header>;
 }
 
-function NetworkArt() {
+function WorkspaceHeroArt() {
   const reduceMotion = useReducedMotion();
-  const nodes = [
-    { x: 15, y: 24, label: '01', cls: 'node-a' }, { x: 77, y: 18, label: '02', cls: 'node-b' },
-    { x: 51, y: 49, label: 'S', cls: 'node-core' }, { x: 22, y: 77, label: '03', cls: 'node-c' },
-    { x: 83, y: 75, label: '04', cls: 'node-d' }, { x: 91, y: 44, label: '05', cls: 'node-e' },
-  ];
-  return <div className="network-art" aria-label="Illustration of connected knowledge" role="img">
-    <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
-    <svg className="art-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M15 24 51 49 77 18M51 49 22 77M51 49 83 75M51 49 91 44M22 77 83 75M15 24 77 18" />
-    </svg>
-    {nodes.map((node, i) => <motion.div key={node.label} className={`knowledge-node ${node.cls}`} style={{ left: `${node.x}%`, top: `${node.y}%` }} animate={reduceMotion ? false : { y: [0, i % 2 ? -8 : 7, 0] }} transition={{ duration: 4 + (i % 3), repeat: Infinity, ease: 'easeInOut', delay: i * 0.18 }}>{node.label}</motion.div>)}
-    <div className="art-label label-top">A connected body of knowledge</div><div className="art-label label-bottom"><span className="live-dot" /> Evidence, in context <span className="label-rule" /></div>
-    <div className="art-note note-left"><BookOpen size={13} /> Knowledge library</div><div className="art-note note-right"><Network size={13} /> Connected meaning</div>
+  return <div className="hero-workspace-art" role="img" aria-label="SYNAPTRA workspace showing documents, intelligent search results, and cited AI answers">
+    <div className="hero-workspace-window">
+      <div className="hero-window-bar"><span className="hero-window-brand"><span className="brand-mark"><i /><i /><i /></span> KNOWLEDGE SPACE</span><span className="hero-window-status"><i /> PRIVATE WORKSPACE</span></div>
+      <div className="hero-workspace-grid">
+        <div className="hero-library-card">
+          <div className="hero-panel-heading"><span>YOUR DOCUMENTS</span><span className="hero-count">03</span></div>
+          <div className="hero-file"><span className="hero-file-type file-pdf">PDF</span><span className="hero-file-copy"><strong>Market research</strong><small>24 pages · Indexed</small></span><i /></div>
+          <div className="hero-file"><span className="hero-file-type file-docx">DOC</span><span className="hero-file-copy"><strong>Customer interviews</strong><small>18 pages · Indexed</small></span><i /></div>
+          <div className="hero-file"><span className="hero-file-type file-txt">TXT</span><span className="hero-file-copy"><strong>Product notes</strong><small>8 passages · Indexed</small></span><i /></div>
+          <div className="hero-library-foot"><BookOpen size={13} /> All sources connected</div>
+        </div>
+        <div className="hero-search-panel">
+          <div className="hero-panel-heading"><span>ASK YOUR LIBRARY</span><Sparkles size={13} /></div>
+          <div className="hero-query"><Search size={15} /><span>What are the key findings in these documents?</span></div>
+          <div className="hero-retrieval-steps"><span className="step-done">Documents</span><i /><span className="step-done">Evidence</span><i /><span>Answer</span></div>
+          <div className="hero-result"><span className="hero-result-label">RELEVANT PASSAGE · MARKET RESEARCH</span><p>Customers value <mark>reliable onboarding</mark> and a clear path to their first result.</p><span className="hero-result-meta">Page 08 <b>High relevance</b></span></div>
+        </div>
+      </div>
+    </div>
+    <motion.div className="hero-answer-card" aria-hidden="true" animate={reduceMotion ? false : { y: [0, -6, 0] }} transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}>
+      <div className="hero-answer-head"><span><Sparkles size={14} /> GROUNDED ANSWER</span><span className="hero-answer-ready"><i /> Evidence checked</span></div>
+      <p>The strongest findings point to a need for <mark>clear onboarding</mark>, dependable results, and faster time to value.</p>
+      <div className="hero-citations"><span>[Source 01]</span><span>[Source 02]</span><small>2 passages cited</small></div>
+    </motion.div>
+    <div className="hero-flow-labels" aria-hidden="true"><span>DOCUMENTS</span><i /><span>RETRIEVED EVIDENCE</span><i /><span>GROUNDED ANSWER</span></div>
   </div>;
 }
 
@@ -78,7 +90,7 @@ function Hero() {
       <p className="hero-lede">Transform your documents into an intelligent knowledge system. Discover relevant information, retrieve meaningful evidence, and generate answers you can trust.</p>
       <div className="hero-actions"><Link to="/auth" className="button">Explore SYNAPTRA <ArrowRight size={16} /></Link><a href="#how-it-works" className="text-link">Explore how it works <ArrowDownRight size={17} /></a></div>
       <div className="hero-footnote"><span className="tiny-stamp"><Fingerprint size={14} /></span> Built around evidence, designed for clarity</div>
-    </div><NetworkArt />
+    </div><WorkspaceHeroArt />
     <div className="hero-index"><span>01 / 04</span><span className="index-track"><i /></span><a href="#product">Scroll to explore <ArrowDown size={13} /></a></div>
   </section>;
 }
