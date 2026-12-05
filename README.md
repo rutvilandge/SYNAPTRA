@@ -1,1464 +1,2310 @@
-# SYNAPTRA
+::: {align="center"}
+# 🧠 SYNAPTRA
 
-SYNAPTRA is a workspace based document research application. It stores uploaded files and extracted text in PostgreSQL, indexes overlapping text chunks with Gemini embeddings, retrieves evidence with semantic and keyword search, and drafts cited answers with Groq.
+### Search Smarter. Trust Deeper.
 
-> Implementation status: this repository contains a working local application and production build. Neon database connectivity and migrations were verified. Production publication is not complete: this directory has no Git metadata, and the available Vercel token is invalid. Authentication activation and a third-party reranker are account or configuration gates.
+**An evidence-grounded knowledge intelligence platform.**
+
+Turn scattered documents into searchable knowledge. Explore information
+with hybrid retrieval, ask questions with context-aware AI, and trace
+generated answers back to their source evidence.
+
+`<br/>`{=html}
+
+`<a href="https://github.com/rutvilandge/SYNAPTRA">`{=html}
+`<img src="https://img.shields.io/badge/GitHub-rutvilandge%2FSYNAPTRA-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub repository" />`{=html}
+`</a>`{=html}
+`<img src="https://img.shields.io/badge/Status-In%20Development-E9A0B2?style=for-the-badge" alt="Project status" />`{=html}
+`<img src="https://img.shields.io/badge/License-MIT-8B9B82?style=for-the-badge" alt="MIT license" />`{=html}
+
+`<br/>`{=html}`<br/>`{=html}
+
+**A modern RAG workspace designed around retrieval quality, transparent
+evidence, and trustworthy answers.**
+:::
+
+------------------------------------------------------------------------
+
+::: {align="center"}
+## Technology Stack
+
+### Frontend
+
+`<img src="https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB" />`{=html}
+`<img src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white" />`{=html}
+`<img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" />`{=html}
+`<img src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" />`{=html}
+`<img src="https://img.shields.io/badge/Motion-FFFFFF?style=flat-square&logo=framer&logoColor=black" />`{=html}
+`<img src="https://img.shields.io/badge/Lucide-111827?style=flat-square&logo=lucide&logoColor=white" />`{=html}
+
+### Backend & Data
+
+`<img src="https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white" />`{=html}
+`<img src="https://img.shields.io/badge/Express-000000?style=flat-square&logo=express&logoColor=white" />`{=html}
+`<img src="https://img.shields.io/badge/Prisma-2D3748?style=flat-square&logo=prisma&logoColor=white" />`{=html}
+`<img src="https://img.shields.io/badge/Neon_PostgreSQL-00E599?style=flat-square&logo=postgresql&logoColor=111827" />`{=html}
+`<img src="https://img.shields.io/badge/pgvector-336791?style=flat-square&logo=postgresql&logoColor=white" />`{=html}
+`<img src="https://img.shields.io/badge/Zod-3E67B1?style=flat-square&logo=zod&logoColor=white" />`{=html}
+
+### AI & Retrieval
+
+`<img src="https://img.shields.io/badge/Google_Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white" />`{=html}
+`<img src="https://img.shields.io/badge/RAG-Evidence--Grounded-BA7890?style=flat-square" />`{=html}
+`<img src="https://img.shields.io/badge/Hybrid_Search-Semantic%20%2B%20Keyword-748B78?style=flat-square" />`{=html}
+
+### Authentication & Deployment
+
+`<img src="https://img.shields.io/badge/Neon_Auth-00E599?style=flat-square&logo=neon&logoColor=111827" />`{=html}
+`<img src="https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white" />`{=html}
+`<img src="https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white" />`{=html}
+:::
+
+------------------------------------------------------------------------
 
 ## Contents
 
-- [At a glance](#at-a-glance)
-- [What the product does](#what-the-product-does)
-- [Feature status](#feature-status)
-- [Architecture](#architecture)
-- [Technology](#technology)
-- [Repository layout](#repository-layout)
-- [Requirements](#requirements)
-- [Local setup](#local-setup)
-- [Environment variables](#environment-variables)
-- [Run and build](#run-and-build)
-- [Data model](#data-model)
-- [Document ingestion](#document-ingestion)
-- [Retrieval and answer generation](#retrieval-and-answer-generation)
-- [HTTP API](#http-api)
-- [Security](#security)
-- [Testing and verification](#testing-and-verification)
-- [Vercel deployment](#vercel-deployment)
-- [Troubleshooting](#troubleshooting)
-- [Known limitations](#known-limitations)
-- [Future work](#future-work)
-- [Related documentation](#related-documentation)
+-   [Overview](#overview)
+-   [Why SYNAPTRA](#why-synaptra)
+-   [Product Capabilities](#product-capabilities)
+-   [At a Glance](#at-a-glance)
+-   [Design Direction](#design-direction)
+-   [System Architecture](#system-architecture)
+-   [RAG Pipeline](#rag-pipeline)
+-   [Document Ingestion](#document-ingestion)
+-   [Retrieval Architecture](#retrieval-architecture)
+-   [Grounded Generation and
+    Citations](#grounded-generation-and-citations)
+-   [RAG Evaluation](#rag-evaluation)
+-   [Technology Stack](#technology-stack-details)
+-   [Repository Structure](#repository-structure)
+-   [Environment Configuration](#environment-configuration)
+-   [Local Development](#local-development)
+-   [Database and Prisma](#database-and-prisma)
+-   [Authentication and Workspaces](#authentication-and-workspaces)
+-   [API Documentation](#api-documentation)
+-   [Testing and Quality](#testing-and-quality)
+-   [Deployment on Vercel](#deployment-on-vercel)
+-   [Security Principles](#security-principles)
+-   [Troubleshooting](#troubleshooting)
+-   [Development Roadmap](#development-roadmap)
+-   [Contributing](#contributing)
+-   [License](#license)
 
-## At a glance
+------------------------------------------------------------------------
 
-| Area | Current implementation |
-| --- | --- |
-| Frontend | React, Vite, TypeScript, workspace dashboard |
-| API | Express, TypeScript, Zod validation |
-| Database | Neon PostgreSQL with pgvector |
-| ORM | Prisma schema, client and migrations |
-| Embeddings | Google Gemini `gemini-embedding-001`, 768 dimensions |
-| Answer model | Groq API, configured as `openai/gpt-oss-20b` |
-| Search | PostgreSQL full text plus pgvector cosine search |
-| Fusion | Reciprocal Rank Fusion |
-| Optional reranking | Cohere Rerank v2 adapter, disabled by default |
-| Deployment target | Vercel configuration exists; account deployment is pending |
-| License | No license has been selected |
+## Overview
 
-### Problem
+SYNAPTRA is planned as an AI-powered knowledge intelligence workspace
+that helps users search, understand, and interrogate their own
+documents.
 
-Teams often have useful knowledge distributed across reports, handbooks, notes and reference files. Finding a specific passage can take longer than reading the answer once it is found.
+Instead of treating an AI response as an isolated answer, SYNAPTRA is
+designed to connect each response to retrieved source material. The
+intended experience combines document ingestion, semantic search,
+keyword search, hybrid ranking, grounded generation, and citation
+inspection in one workspace.
 
-SYNAPTRA provides a shared workspace for organizing reference documents and asking questions against their contents. It associates retrieved evidence with responses so a reader can inspect the passages behind an answer.
+The product is built around a simple principle:
 
-### Objectives
+> Useful AI should not only provide an answer. It should help people
+> understand where that answer came from.
 
-- Keep documents scoped to workspaces and their authorized members.
-- Make uploaded source files retrievable alongside extracted text.
-- Combine lexical matching with semantic similarity.
-- Retain passage references and retrieval records for inspection.
-- Provide a usable web dashboard for documents, search, chat and evaluation.
-- Keep model credentials on the server.
-- Use migrations to make database structure repeatable.
+### The problem
 
-### Intended users
+Knowledge is often distributed across PDFs, reports, notes, manuals, and
+text files. Finding a specific detail can require manually opening
+multiple documents, searching for keywords, and comparing passages.
 
-- Small teams that share a set of reference documents.
-- Researchers who need passage level answers across a bounded corpus.
-- Analysts who want to compare a generated response with source passages.
-- Developers evaluating a practical retrieval augmented generation workflow.
+Traditional keyword search can miss conceptually related content. A
+language model without retrieval can produce fluent but unsupported
+answers. A practical knowledge assistant needs both strong retrieval and
+visible evidence.
 
-This repository does not currently implement enterprise identity management, legal discovery controls, or a compliance certification. Do not assume those properties from the presence of workspace membership features.
+### The SYNAPTRA approach
 
-### Differentiators
+SYNAPTRA brings together:
 
-- Both semantic and full text retrieval run against the same PostgreSQL data store.
-- The response pipeline validates citation identifiers against retrieved chunks.
-- Retrieval and citation records are persisted for later inspection.
-- The reranker is opt in, so standard use does not silently call a second model provider.
-- Upload content can be retained in PostgreSQL rather than an unconfigured object store.
+1.  Document ingestion and text extraction.
+2.  Structure-aware text chunking.
+3.  Embedding generation.
+4.  Vector-based semantic retrieval.
+5.  PostgreSQL full-text keyword retrieval.
+6.  Hybrid ranking using Reciprocal Rank Fusion.
+7.  Optional cross-encoder reranking.
+8.  Gemini-powered answer generation.
+9.  Source-linked citations and evidence inspection.
+10. Evaluation tools for retrieval and answer quality.
 
-## What the product does
+### Project status
 
-1. A user signs in through Neon Managed Better Auth when that service is enabled and configured.
-2. A user creates a workspace or opens a workspace where they are a member.
-3. A workspace member uploads a supported document.
-4. The API extracts text, splits it into chunks and requests Gemini embeddings.
-5. Document metadata, bytes, chunks, vectors and processing state are stored in PostgreSQL.
-6. A user searches or asks a question in the workspace.
-7. The API retrieves passages with semantic and lexical search, then fuses result rankings.
-8. The API optionally reranks candidates when Cohere is explicitly configured.
-9. Groq drafts an answer from the supplied evidence and returns citation references.
-10. The API verifies citation identifiers and stores the interaction and retrieval details.
+SYNAPTRA is being developed in phases. This README describes the
+intended product architecture and developer workflow. Feature
+completion, API routes, database schema, and deployment status must be
+updated against the current repository and verified implementation.
 
-The answer model is Groq in this implementation. Gemini is used for embeddings. Gemini generation compatibility was checked separately, but chat does not currently route through Gemini.
+  Area                            Intended status
+  ------------------------------- ---------------------------------------
+  Product foundation              In development
+  Premium landing page            In development
+  Authentication                  Planned / integration in progress
+  Workspaces                      Planned
+  Document ingestion              Planned
+  Embeddings and vector storage   Planned
+  Hybrid retrieval                Planned
+  Reranking                       Provider approval required
+  Grounded AI chat                Planned
+  Citation verification           Planned
+  Evaluation studio               Planned
+  Vercel production deployment    Not confirmed until live verification
 
-## Feature status
+------------------------------------------------------------------------
 
-Status terms in this table describe repository behavior, not service account setup.
+## Why SYNAPTRA
 
-| Feature | Status | Notes |
-| --- | --- | --- |
-| Responsive landing page | Implemented | Describes the implemented workflow without sample evidence claims. |
-| Sign in and user identity | Partial | Neon Auth client and JWT verification exist; Managed Better Auth must be enabled and URLs configured. |
-| Workspace creation | Implemented | Create and list workspace routes are present. |
-| Workspace membership | Implemented | Member listing, invitations by user identifier, and member removal are present. |
-| Workspace isolation | Implemented | Routes check membership and scope database operations to a workspace. |
-| PDF text extraction | Implemented | Text extraction uses a PDF parser; scanned image OCR is not implemented. |
-| DOCX text extraction | Implemented | Extracts document text; page numbers are not available. |
-| UTF-8 text extraction | Implemented | Plain text is decoded as UTF-8. |
-| File storage | Implemented | File bytes are stored in PostgreSQL `BYTEA`. |
-| Automatic OCR | Planned | No OCR service or OCR worker is configured. |
-| Chunking | Implemented | Overlapping character windows with boundary adjustment. |
-| Gemini embeddings | Implemented | `gemini-embedding-001`, 768 dimensions, batched requests. |
-| Semantic search | Implemented | pgvector cosine distance query. |
-| Full text search | Implemented | PostgreSQL text search and GIN index. |
-| Hybrid search | Implemented | Semantic and lexical rankings are combined. |
-| Reciprocal Rank Fusion | Implemented | Rank based fusion with configurable top K. |
-| Cohere reranking | Partial | Adapter exists; disabled unless provider and API key are configured. |
-| Grounded chat | Implemented | Groq JSON response is grounded in retrieved chunks. |
-| Citation verification | Implemented | Citation IDs must belong to retrieved evidence and claims are checked. |
-| Corrective retrieval | Implemented | A weak evidence case triggers a broader retrieval attempt. |
-| Conversation history | Partial | Messages persist, but prior conversation turns are not included in generation prompts. |
-| Streaming responses | Planned | Responses are currently returned after generation completes. |
-| Evaluation API | Implemented | Dataset runs calculate retrieval and answer metrics. |
-| Evaluation UI | Partial | UI-created items currently have no expected document IDs, so retrieval metrics can be null. |
-| Vercel configuration | Implemented | Build, function inclusion and rewrite configuration are present. |
-| Live Vercel deployment | Pending | Valid Vercel authentication and production environment variables are required. |
-| Git remote publication | Pending | This working directory currently has no Git metadata or configured remote. |
+### Evidence before confidence
 
-## Architecture
+A generated answer should be supported by passages retrieved from the
+user's own knowledge base. When evidence is missing or weak, the
+application should communicate that limitation rather than inventing a
+source.
 
-### System overview
+### Search beyond exact keywords
 
-```mermaid
-flowchart LR
-  Browser[React browser app] -->|HTTPS /api| Vercel[Vercel function]
-  Vercel --> API[Express API]
-  API --> Auth[Neon Managed Auth JWKS]
-  API --> DB[(Neon PostgreSQL + pgvector)]
-  API --> Gemini[Gemini embeddings API]
-  API --> Groq[Groq answer API]
-  API -. optional reranking .-> Cohere[Cohere Rerank API]
+Semantic retrieval can discover passages that express a concept
+differently from the user's query. Keyword retrieval can still be
+valuable for names, identifiers, exact phrases, and domain-specific
+terms.
+
+### Combine retrieval signals
+
+Hybrid retrieval is intended to combine vector similarity and keyword
+ranking. Reciprocal Rank Fusion (RRF) can combine ranked result lists
+without requiring their raw scores to share the same scale.
+
+### Inspect the source
+
+A citation should lead to an actual document and passage. Users should
+be able to inspect the evidence behind a response and judge whether it
+supports the generated claim.
+
+### Evaluate rather than assume
+
+Retrieval quality should be measured using real evaluation examples.
+Metrics should be calculated from actual runs and should never be
+displayed as fabricated product statistics.
+
+------------------------------------------------------------------------
+
+## Product Capabilities
+
+The following capabilities describe the intended product. Their
+implementation status should be maintained as the application evolves.
+
+### 1. Knowledge Library
+
+A workspace for adding and managing source documents.
+
+-   Upload PDF, DOCX, and TXT files.
+-   Validate file type and size.
+-   Track processing status.
+-   Inspect document metadata.
+-   Search and filter the document collection.
+-   Open document details.
+-   Remove documents with appropriate authorisation.
+
+### 2. Document Intelligence
+
+A processing pipeline that turns uploaded files into searchable content.
+
+-   Extract text from supported formats.
+-   Preserve page references where available.
+-   Clean extracted text.
+-   Split text into configurable chunks.
+-   Preserve document and chunk relationships.
+-   Generate embeddings for chunks.
+-   Track processing failures and retryable operations.
+
+### 3. Semantic Search
+
+Search for conceptually related passages using vector embeddings.
+
+-   Convert the query into an embedding.
+-   Compare the query vector with stored chunk vectors.
+-   Apply workspace and document filters.
+-   Return ranked passages.
+-   Display source metadata and similarity information.
+
+### 4. Keyword Search
+
+Search document content using PostgreSQL full-text search.
+
+-   Support exact terms and phrase-oriented discovery.
+-   Rank matching text using PostgreSQL search facilities.
+-   Apply workspace and metadata filters.
+-   Return passages with source references.
+
+### 5. Hybrid Retrieval
+
+Combine semantic and keyword search results.
+
+-   Retrieve candidates from both channels.
+-   Merge ranked lists.
+-   Apply Reciprocal Rank Fusion.
+-   Remove duplicate passages.
+-   Preserve retrieval diagnostics.
+-   Return a configurable number of candidates.
+
+### 6. Reranking
+
+An optional reranking stage can evaluate query-passage relevance after
+initial retrieval.
+
+The provider must be selected and approved before integration. Provider
+credentials, cost, rate limits, latency, and free-tier restrictions must
+be reviewed first.
+
+### 7. Grounded AI Chat
+
+Ask natural-language questions about documents in a workspace.
+
+-   Retrieve relevant passages.
+-   Construct a context-grounded prompt.
+-   Generate an answer using Google Gemini.
+-   Preserve conversation context.
+-   Return source references.
+-   Indicate when retrieved evidence is insufficient.
+
+### 8. Citation and Evidence Viewer
+
+Make the relationship between an answer and its source material
+inspectable.
+
+-   Link citations to stored document chunks.
+-   Show document names.
+-   Show page references when available.
+-   Display cited passages.
+-   Identify unsupported or weakly supported answers.
+-   Avoid generating references that do not exist.
+
+### 9. RAG Evaluation Studio
+
+Evaluate retrieval and answer quality using real datasets and recorded
+runs.
+
+-   Manage evaluation questions.
+-   Associate expected relevant documents or passages.
+-   Calculate retrieval metrics.
+-   Compare retrieval configurations.
+-   Review answer faithfulness and relevance.
+-   Store evaluation runs and results.
+
+### 10. Workspace Management
+
+Organise documents, conversations, and evaluation resources by
+workspace.
+
+-   Create and manage workspaces.
+-   Switch between workspaces.
+-   Enforce membership and permissions.
+-   Scope all data access to an authorised workspace.
+
+------------------------------------------------------------------------
+
+## At a Glance
+
+  -----------------------------------------------------------------------
+  Capability                          What it delivers
+  ----------------------------------- -----------------------------------
+  Document ingestion                  Converts supported files into
+                                      searchable content
+
+  Text chunking                       Splits extracted text into
+                                      retrievable passages
+
+  Embeddings                          Represents document passages as
+                                      vectors
+
+  Semantic search                     Finds conceptually relevant
+                                      passages
+
+  Keyword search                      Finds term-based matches
+
+  Hybrid retrieval                    Combines semantic and lexical
+                                      result lists
+
+  RRF ranking                         Fuses ranked results into one list
+
+  Reranking                           Refines candidate relevance when
+                                      configured
+
+  Grounded generation                 Produces answers using retrieved
+                                      context
+
+  Citation verification               Connects citations to actual source
+                                      passages
+
+  Evaluation                          Measures retrieval and answer
+                                      quality
+
+  Workspaces                          Separates users' knowledge
+                                      collections
+  -----------------------------------------------------------------------
+
+------------------------------------------------------------------------
+
+## Design Direction
+
+SYNAPTRA's product identity is intended to feel like a premium, calm,
+editorial technology workspace.
+
+### Visual language
+
+-   Light cream and warm neutral surfaces.
+-   Soft blush and muted rose accents.
+-   Deep charcoal text for contrast.
+-   Restrained gradients.
+-   Fine borders and subtle shadows.
+-   Spacious layouts and considered typography.
+-   Clear information hierarchy.
+-   Responsive cards and data visualisations.
+
+### Interface principles
+
+1.  Keep the interface focused on the user's knowledge.
+2.  Make evidence and citations easy to inspect.
+3.  Use motion to clarify interaction, not distract.
+4.  Make empty, loading, success, and error states explicit.
+5.  Maintain keyboard accessibility.
+6.  Keep mobile layouts usable.
+7.  Avoid decorative complexity that harms readability.
+
+### Reference identity
+
+The SYNAPTRA landing page reference supplied for this project is the
+visual direction for the product. Use actual application screenshots in
+this README once the corresponding screens exist. Do not use screenshots
+from unrelated projects as SYNAPTRA product imagery.
+
+------------------------------------------------------------------------
+
+## System Architecture
+
+The architecture below describes the intended deployment and application
+boundaries. Update it if the implemented repository uses a different
+structure.
+
+### High-level architecture
+
+``` mermaid
+flowchart TB
+    U[User] --> WEB[React + Vite Frontend]
+    WEB --> AUTH[Neon Auth]
+    WEB --> API[Express API]
+    API --> VALID[Zod Validation]
+    VALID --> SERVICES[Application Services]
+    SERVICES --> PRISMA[Prisma ORM]
+    PRISMA --> DB[(Neon PostgreSQL)]
+    DB --> VECTOR[pgvector]
+    DB --> FTS[PostgreSQL Full-Text Search]
+    SERVICES --> GEMINI[Google Gemini API]
+    SERVICES --> FILES[Document Storage Adapter]
+    API --> WEB
 ```
 
-The browser calls same-origin API paths. The server verifies bearer tokens, authorizes workspace membership, interacts with PostgreSQL, and calls configured model providers.
+### Component responsibilities
 
-### Request boundaries
+  Component         Responsibility
+  ----------------- ------------------------------------------------
+  React frontend    User interface and interaction
+  Vite              Frontend development and build tooling
+  Express API       Server-side HTTP interface
+  Zod               Request and environment validation
+  Neon Auth         Authentication integration
+  Prisma            Typed database access and migrations
+  Neon PostgreSQL   Relational application data
+  pgvector          Vector storage and similarity retrieval
+  PostgreSQL FTS    Keyword-oriented retrieval
+  Gemini API        Embedding and language-model capabilities
+  Vercel            Frontend hosting and serverless API deployment
 
-- The browser is treated as an untrusted client.
-- API route handlers validate input and authenticate protected requests.
-- Workspace routes authorize membership before returning workspace data.
-- Database access is performed by server code using Prisma or parameterized SQL.
-- Model providers receive the minimum prompt and passage data needed for the operation.
-- Provider calls are external data transfers and should be considered in deployment policy.
+### Request lifecycle
 
-### Deployment topology
+``` mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant Browser as React Frontend
+    participant Auth as Neon Auth
+    participant API as Express API
+    participant Service as Application Service
+    participant DB as Neon PostgreSQL
+    participant AI as Gemini API
 
-The web application is built as a static Vite bundle. Vercel rewrites API paths to the serverless API handler and other paths to the frontend entry point. The API expects environment variables in Vercel's project settings. A local `.env` file is not uploaded by the build configuration and must remain untracked.
-
-## Technology
-
-| Technology | Responsibility |
-| --- | --- |
-| TypeScript | Shared language across API and web application. |
-| Node.js | Server and build runtime. |
-| npm workspaces | Monorepo package management. |
-| React | Browser user interface. |
-| Vite | Frontend development server and static production bundle. |
-| Express | HTTP routing and middleware. |
-| Zod | Environment and request validation. |
-| Prisma | Schema, migrations, and relational data access. |
-| PostgreSQL | Transactional persistence and full text search. |
-| pgvector | Embedding storage and vector distance operations. |
-| Neon | Hosted PostgreSQL and optional managed authentication. |
-| Gemini | Document embedding generation. |
-| Groq | Grounded answer generation. |
-| Cohere | Optional document reranking adapter. |
-| Vercel | Configured frontend and serverless deployment target. |
-
-Pin and review dependency versions through the lockfile. Provider model names and APIs can change; check each provider's current official documentation before upgrading integrations.
-
-## Repository layout
-
-```text
-.
-├── api/                     Express API source and serverless entry point
-├── apps/
-│   └── web/                 React and Vite frontend
-├── docs/                    API, architecture and database notes
-├── packages/
-│   └── shared/              Shared TypeScript contracts
-├── prisma/
-│   ├── migrations/          Ordered database migrations
-│   └── schema.prisma        Prisma schema
-├── .env.example             Empty local variable template
-├── .gitignore               Excludes local secrets and generated output
-├── DEPLOYMENT.md            Deployment notes
-├── DEVELOPMENT.md           Development workflow
-├── DEVELOPMENT_PROGRESS.md  Phase status and verification record
-├── package.json             Workspace scripts and dependencies
-├── package-lock.json        Resolved npm dependency graph
-└── vercel.json              Vercel build and routing configuration
+    User->>Browser: Submit an action
+    Browser->>Auth: Resolve authenticated session
+    Auth-->>Browser: Session state
+    Browser->>API: Send validated request
+    API->>Service: Invoke application operation
+    Service->>DB: Read or write scoped data
+    DB-->>Service: Return records
+    opt AI operation
+        Service->>AI: Request embedding or generation
+        AI-->>Service: Return model output
+    end
+    Service-->>API: Return operation result
+    API-->>Browser: JSON response
+    Browser-->>User: Render result and state
 ```
 
-### API source areas
+------------------------------------------------------------------------
 
-The API is divided into route modules, authentication helpers, database utilities, provider integrations, document ingestion, retrieval and evaluation logic. Read the source before extending a route; this document describes the current implementation and may lag a future change.
+## RAG Pipeline
 
-### Frontend source areas
+Retrieval-Augmented Generation (RAG) connects a language model to
+external knowledge retrieved at query time.
 
-The web application contains the public landing page, authentication context, protected workspace shell, document library, chat, search, evaluation, activity and settings views. API calls use same-origin `/api` endpoints in production.
+SYNAPTRA is designed to retrieve relevant passages from a user's
+workspace and provide those passages as context for answer generation.
 
-## Requirements
+### End-to-end RAG flow
 
-- Node.js compatible with the `engines` declaration in `package.json`.
-- npm compatible with the checked-in lockfile.
-- A Neon PostgreSQL database with pgvector available.
-- A Gemini API key for embedding generation.
-- A Groq API key for answer generation.
-- Neon Managed Auth configuration for authenticated end-to-end use.
-- A Cohere key only when optional reranking is enabled.
-- Vercel and GitHub accounts for external publication.
-
-Check the current Node.js release policy and provider API requirements before setting up a new environment. Use a supported LTS runtime where possible.
-
-## Local setup
-
-### 1. Obtain the source
-
-Clone the Git repository after a remote has been configured, or use the provided working directory. This current workspace does not contain `.git` metadata, so `git pull` and `git push` cannot operate from this directory until a valid repository checkout is available.
-
-### 2. Install packages
-
-```powershell
-npm install
-```
-
-The root package uses npm workspaces. Run installation from the repository root so packages are linked consistently and the root lockfile is used.
-
-### 3. Create local environment
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Fill `.env` on your own machine with credentials from each provider dashboard. Keep all private keys server-side. Do not paste secret values into source files, issue descriptions, screenshots, or frontend variables.
-
-### 4. Generate Prisma Client
-
-```powershell
-npm run db:generate
-```
-
-The generated client is a build artifact. It is not a hand-edited application source file.
-
-### 5. Apply database migrations
-
-For local development against the configured database, use the migration command documented in `DEVELOPMENT.md`. For a production database, use `npm run db:deploy` after reviewing the migration files and confirming the target database.
-
-Never use a development migration command against production. Back up production data before schema changes that could drop or rewrite data.
-
-### 6. Start the application
-
-```powershell
-npm run dev
-```
-
-The root script starts the API and web development server. Read the package scripts for their exact ports and process behavior.
-
-### 7. Open the local app
-
-Use the frontend URL printed by the Vite development server. The development proxy forwards `/api` requests to the API server.
-
-## Environment variables
-
-The root `.env.example` documents names with empty placeholders. The real `.env` file is ignored by Git. The API loads environment values and validates them with Zod before starting. Vite reads its public environment configuration from the repository root.
-
-| Variable | Purpose | Secret? | Required when |
-| --- | --- | --- | --- |
-| `NODE_ENV` | Runtime mode such as development or production. | No | Always set by runtime. |
-| `API_PORT` | Local API listener port. | No | Local API process. |
-| `WEB_ORIGIN` | Allowed browser origin for API CORS. | No | API is cross-origin. |
-| `DATABASE_URL` | Pooled PostgreSQL connection for application queries. | Yes | API database access. |
-| `DIRECT_URL` | Direct PostgreSQL connection for migrations. | Yes | Prisma migration operations. |
-| `GEMINI_API_KEY` | Gemini embedding provider credential. | Yes | Document indexing and embedding checks. |
-| `GROQ_API_KEY` | Groq answer provider credential. | Yes | Grounded chat. |
-| `GROQ_MODEL` | Groq model identifier. | No | Optional override of configured default. |
-| `NEON_AUTH_BASE_URL` | Server-side Neon Auth issuer/JWKS base URL. | No | Authenticated API use. |
-| `VITE_NEON_AUTH_URL` | Public Neon Auth client endpoint. | No | Browser sign-in. |
-| `COHERE_API_KEY` | Cohere reranking credential. | Yes | Cohere reranking enabled. |
-| `RERANKER_PROVIDER` | Optional reranker selector; `cohere` enables the adapter. | No | Reranking is enabled. |
-| `COHERE_RERANK_MODEL` | Cohere reranking model identifier. | No | Cohere reranking is enabled. |
-| `CHUNK_SIZE` | Target chunk size in characters. | No | Optional ingestion override. |
-| `CHUNK_OVERLAP` | Target overlap in characters. | No | Optional ingestion override. |
-| `UPLOAD_MAX_BYTES` | Maximum upload bytes accepted by the API. | No | Optional upload limit override. |
-
-### Local versus production configuration
-
-- Local development reads the ignored root `.env` file.
-- Vercel production and preview environments each have independent variable settings.
-- Set the production database URL and direct migration URL only in the intended Vercel environment.
-- Set public browser URLs only for values intended to be visible in the built JavaScript.
-- `VITE_` values are embedded in client assets. Never place private provider credentials in them.
-- Do not commit `.env`, shell history exports, provider key files or copied dashboard values.
-- Rotate a credential if it is exposed in a public or shared channel.
-
-### Environment template policy
-
-`.env.example` should contain variable names and empty values only. It must not contain real credentials, realistic token examples or values copied from a developer machine. If a variable is optional, leave its placeholder empty and describe its behavior in documentation.
-
-## Run and build
-
-Common root commands:
-
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Start local API and frontend development processes. |
-| `npm run build` | Build API and frontend for production. |
-| `npm run lint` | Run configured lint checks. |
-| `npm run typecheck` | Check TypeScript types across workspaces. |
-| `npm test` | Run configured automated tests. |
-| `npm run db:generate` | Generate Prisma Client. |
-| `npm run db:migrate` | Run the development migration workflow. |
-| `npm run db:deploy` | Apply committed migrations to the configured deployment database. |
-| `npm run check:integrations` | Check configured database and model integrations. |
-
-Use `npm run build` before deployment. A successful build confirms compilation and bundling; it does not prove that external accounts, authentication, database permissions, or production variables are correct.
-
-## Data model
-
-The Prisma schema is the authoritative source for entity fields and relations. The database also contains Prisma's migration metadata table. The core entities are:
-
-| Entity | Purpose |
-| --- | --- |
-| `User` | Application user identity associated with authentication. |
-| `Workspace` | Tenant boundary for a team's documents and conversations. |
-| `WorkspaceMembership` | User-to-workspace membership and role. |
-| `Document` | File metadata, processing state and stored bytes. |
-| `DocumentChunk` | Extracted text segments and embedding vectors. |
-| `Conversation` | Workspace conversation container. |
-| `Message` | User and assistant turns in a conversation. |
-| `Citation` | Link between an answer and a supporting chunk. |
-| `RetrievalRecord` | Query and result information used for retrieval inspection. |
-| `EvaluationDataset` | Named evaluation collection in a workspace. |
-| `EvaluationItem` | Question and expected answer/document references. |
-| `EvaluationRun` | Recorded metrics for a dataset execution. |
-| `ActivityLog` | Workspace events for the activity view. |
-
-### Relationships
-
-- A workspace has members, documents, conversations, datasets, retrieval records and activity entries.
-- A user can be a member of multiple workspaces.
-- A document belongs to one workspace and can have many chunks.
-- A conversation belongs to one workspace and contains ordered messages.
-- An assistant message can have citations to document chunks.
-- An evaluation dataset contains evaluation items and can have multiple runs.
-- A chunk belongs to a document and carries workspace scoping through that document.
-- Foreign key cascades are defined in `prisma/schema.prisma`; inspect them before changing deletion behavior.
-
-### Database capabilities
-
-- PostgreSQL stores relational records and source file bytes.
-- `BYTEA` holds uploaded content under the current storage design.
-- pgvector stores 768 dimensional embedding values.
-- An HNSW cosine index supports nearest neighbor lookup.
-- A GIN index supports full text search over chunk text.
-- Migrations are ordered under `prisma/migrations`.
-- Pooled `DATABASE_URL` is intended for runtime queries.
-- `DIRECT_URL` is intended for migration connectivity.
-
-### Tenant isolation
-
-Workspace membership is checked in API handlers before workspace data is read or changed. Queries include the authorized workspace identifier. This is application-level authorization; PostgreSQL row-level security is not configured. Every new route that accepts a workspace identifier must repeat the authorization check and scope all related queries accordingly.
-
-## Document ingestion
-
-### Accepted content
-
-- PDF files are parsed for embedded text.
-- DOCX files are parsed for document text.
-- UTF-8 plain text is decoded directly.
-- Unsupported file types are rejected by validation.
-- Empty or unusable extracted content cannot produce searchable chunks.
-- Scanned PDF pages require OCR, which is not implemented.
-
-### Upload and storage
-
-The API applies file size and MIME/type validation. The documented default upload limit is 2 MiB and the configured hard maximum is 4 MiB. File bytes are stored in PostgreSQL as `BYTEA` with a `postgres-bytea` storage marker. A future object storage backend could reduce database size, but would need access control and lifecycle handling.
-
-Vercel serverless request body limits and function duration can constrain uploads and synchronous indexing. Validate current platform limits before raising the upload size or sending large collections through a single request.
-
-### Extraction and chunking
-
-PDF parsing is capped at 500 pages in the parser configuration. DOCX page positions are not retained. Plain text uses UTF-8 decoding. The chunker uses a default target near 1,200 characters and overlap near 160 characters; values can be overridden by environment configuration.
-
-Chunk boundaries are adjusted to a nearby newline, sentence punctuation or whitespace after the chunk has progressed beyond roughly 55 percent of its target. This favors readable context while keeping the chunker bounded and predictable. It is character based, not token based.
-
-### Embedding generation
-
-The Gemini adapter uses model `gemini-embedding-001` with 768 output dimensions. Requests are batched up to 64 chunks. Failed requests are retried up to three times according to provider integration logic. The resulting vector is stored with its chunk and used for cosine distance retrieval.
-
-An embedding model or dimension change requires a deliberate migration and reindexing strategy. Existing vectors cannot be compared meaningfully with a different embedding space.
-
-### Ingestion lifecycle
-
-```mermaid
+``` mermaid
 flowchart TD
-  Upload[Upload request] --> Validate[Validate member, type and bytes]
-  Validate --> Store[Persist document and source bytes]
-  Store --> Extract[Extract PDF, DOCX or text]
-  Extract --> Split[Create overlapping chunks]
-  Split --> Embed[Request Gemini embeddings]
-  Embed --> Index[Persist chunks and vectors]
-  Index --> Ready[Mark document ready]
-  Validate -->|rejected| Failed[Return validation error]
-  Extract -->|error| Failed
-  Embed -->|error| Failed
+    A[Upload document] --> B[Validate file]
+    B --> C{Valid file?}
+    C -- No --> E[Return validation error]
+    C -- Yes --> D[Extract text and metadata]
+    D --> F[Clean and normalise text]
+    F --> G[Split into chunks]
+    G --> H[Preserve page and source metadata]
+    H --> I[Generate Gemini embeddings]
+    I --> J[Store chunks and vectors]
+    J --> K[Knowledge base ready]
+
+    Q[User question] --> P[Validate query and workspace]
+    P --> S[Semantic retrieval]
+    P --> T[Keyword retrieval]
+    S --> R[Hybrid fusion with RRF]
+    T --> R
+    R --> RR[Optional reranking]
+    RR --> CTX[Select evidence context]
+    CTX --> LLM[Gemini answer generation]
+    LLM --> VERIFY[Verify source references]
+    VERIFY --> OUT[Answer with citations]
+    VERIFY --> WARN[Insufficient evidence warning]
 ```
 
-Document processing may be synchronous in the API request path. If scale or file size grows, move extraction and embedding into a durable background job system with retry and idempotency controls.
+### Ingestion and query separation
 
-## Retrieval and answer generation
+The RAG process has two major paths:
+
+-   **Indexing path:** prepares documents before a user asks a question.
+-   **Query path:** retrieves relevant indexed content and uses it to
+    answer a question.
+
+Separating these paths makes it easier to track processing state, retry
+failed indexing operations, and inspect retrieval behaviour.
+
+------------------------------------------------------------------------
+
+## Document Ingestion
+
+### Intended ingestion workflow
+
+``` mermaid
+flowchart TD
+    A[User selects file] --> B[Upload endpoint]
+    B --> C[Authenticate request]
+    C --> D[Authorise workspace]
+    D --> E[Validate type and size]
+    E --> F{Validation passed?}
+    F -- No --> G[Return clear validation error]
+    F -- Yes --> H[Extract text]
+    H --> I{Text extracted?}
+    I -- No --> J[Mark processing failed]
+    I -- Yes --> K[Extract metadata]
+    K --> L[Clean text]
+    L --> M[Create chunks]
+    M --> N[Generate embeddings]
+    N --> O{Embedding successful?}
+    O -- No --> P[Record failure and retry state]
+    O -- Yes --> Q[Persist chunks and vectors]
+    Q --> R[Mark document processed]
+```
+
+### Supported input formats
+
+  Format   Intended support   Notes
+  -------- ------------------ ---------------------------------------------------------
+  PDF      Yes                Preserve page references where extraction supports them
+  DOCX     Yes                Extract paragraphs and relevant text structure
+  TXT      Yes                Decode and validate text content
+
+### Validation expectations
+
+-   Reject unsupported file types.
+-   Enforce configured upload size limits.
+-   Handle empty documents.
+-   Handle malformed files.
+-   Avoid trusting client-provided MIME types alone.
+-   Keep document ownership and workspace association explicit.
+-   Record processing failures without exposing sensitive internals.
+
+### Metadata
+
+The ingestion pipeline should preserve metadata useful for source
+attribution.
+
+Examples include:
+
+-   Original filename.
+-   Document identifier.
+-   Workspace identifier.
+-   File type.
+-   Upload timestamp.
+-   Processing status.
+-   Page number, when available.
+-   Chunk index.
+-   Extraction metadata.
+
+The final metadata model must match the actual Prisma schema.
+
+------------------------------------------------------------------------
+
+## Chunking and Embeddings
+
+### Chunking
+
+Chunking divides extracted text into smaller passages that can be
+embedded and retrieved independently.
+
+A chunking implementation should consider:
+
+-   Maximum chunk size.
+-   Overlap between neighbouring chunks.
+-   Paragraph and heading boundaries.
+-   Page boundaries.
+-   Source-document identity.
+-   Stable chunk ordering.
+
+The purpose of overlap is to reduce the chance that a relevant idea is
+split across two unrelated passages. Excessive overlap, however, can
+create redundant retrieval results.
+
+### Embeddings
+
+An embedding model maps text into a numeric vector representation.
+Similarity between vectors can be used to identify semantically related
+passages.
+
+The planned embedding provider is Google Gemini.
+
+Embedding configuration should be centralised rather than scattered
+across the codebase. The selected model and vector dimensions must be
+compatible with the database column and index configuration.
+
+### Embedding lifecycle
+
+``` mermaid
+sequenceDiagram
+    participant Worker as Ingestion Service
+    participant Gemini as Gemini Embedding API
+    participant DB as Neon PostgreSQL
+
+    Worker->>Worker: Prepare chunk text
+    Worker->>Gemini: Request embedding
+    Gemini-->>Worker: Return vector
+    Worker->>Worker: Validate vector dimensions
+    Worker->>DB: Persist chunk and vector
+    DB-->>Worker: Confirm persistence
+    Worker->>Worker: Update processing status
+```
+
+------------------------------------------------------------------------
+
+## Retrieval Architecture
 
 ### Semantic retrieval
 
-The query is embedded with the same Gemini embedding model and dimensions as document chunks. PostgreSQL pgvector orders candidate chunks by cosine distance. The retrieval code caps the semantic candidate set at `min(topK * 3, 90)` before fusion.
+Semantic retrieval compares a query embedding with stored document-chunk
+embeddings.
+
+A typical vector similarity workflow:
+
+1.  Validate the query.
+2.  Confirm workspace access.
+3.  Generate a query embedding.
+4.  Search vectors within the authorised workspace.
+5.  Rank candidates by the configured distance or similarity measure.
+6.  Return source metadata with each result.
 
 ### Keyword retrieval
 
-The query is transformed for PostgreSQL full text search. The GIN index supports candidate selection. Keyword ranking can find exact names and phrases that a semantic embedding might place farther away.
+PostgreSQL Full-Text Search provides lexical retrieval.
+
+Keyword retrieval is useful for:
+
+-   Exact names.
+-   Product identifiers.
+-   Acronyms.
+-   Technical terms.
+-   Distinctive phrases.
+-   Numeric references.
 
 ### Hybrid retrieval
 
-The semantic and full text candidate lists are combined. Results are associated with their source document and workspace. The endpoint can apply document filters and records retrieval information for later inspection.
+Hybrid retrieval combines the strengths of semantic and keyword search.
 
-```mermaid
+``` mermaid
 flowchart LR
-  Query[Question or search query] --> Embed[Gemini query embedding]
-  Query --> Lexical[PostgreSQL full text search]
-  Embed --> Vector[pgvector cosine candidates]
-  Vector --> Fuse[Reciprocal Rank Fusion]
-  Lexical --> Fuse
-  Fuse --> Optional[Optional Cohere rerank]
-  Optional --> Context[Bounded evidence passages]
+    Q[User query] --> S[Semantic search]
+    Q --> K[Keyword search]
+    S --> SR[Semantic ranked list]
+    K --> KR[Keyword ranked list]
+    SR --> F[RRF fusion]
+    KR --> F
+    F --> D[Deduplicate]
+    D --> R[Ranked candidates]
 ```
 
 ### Reciprocal Rank Fusion
 
-RRF combines rank positions rather than raw scores. For a chunk `d` and ranked result lists `L`, the score is:
+RRF combines ranked lists using the position of each result rather than
+directly combining incomparable raw scores.
 
-```text
-RRF(d) = Σ 1 / (k + rank_L(d))
+A common formulation is:
+
+\[ RRF(d) = `\sum`{=tex}\_{r `\in `{=tex}R}
+`\frac{1}{k + rank_r(d)}`{=tex} \]
+
+Where:
+
+-   \(d\) is a candidate document or passage.
+-   \(R\) is the set of ranked result lists.
+-   (rank_r(d)) is the rank of candidate (d) in result list (r).
+-   \(k\) is a smoothing constant.
+
+The implementation should document the chosen value of (k), tie-breaking
+behaviour, and deduplication key.
+
+### Retrieval diagnostics
+
+Useful diagnostics include:
+
+-   Semantic candidate rank.
+-   Keyword candidate rank.
+-   RRF score.
+-   Source document.
+-   Chunk identifier.
+-   Workspace identifier.
+-   Optional reranking score.
+-   Final selected rank.
+
+Diagnostics must not expose data from another workspace.
+
+------------------------------------------------------------------------
+
+## Reranking
+
+Reranking is intended as an optional second-stage relevance step.
+
+The initial retriever selects a candidate set. A reranker then scores
+the relationship between the query and each candidate passage.
+
+### Intended flow
+
+``` mermaid
+flowchart TD
+    A[Query] --> B[Hybrid retrieval]
+    B --> C[Top candidate passages]
+    C --> D{Reranker configured?}
+    D -- No --> F[Use fused ranking]
+    D -- Yes --> E[Cross-encoder scoring]
+    E --> G[Sort by relevance]
+    G --> H[Apply configured threshold]
+    F --> I[Select context]
+    H --> I
 ```
 
-The implementation uses `k = 60` by default. A chunk appearing near the top of both lists receives a larger fused score. RRF helps combine rankings whose raw score scales differ.
+### Provider decision
 
-### Optional Cohere reranking
+A reranking provider has not been specified in the project requirements.
+Before integration, compare:
 
-The adapter calls Cohere's v2 rerank endpoint when `RERANKER_PROVIDER=cohere` and a key is present. It uses the configured model, defaulting to `rerank-v3.5`, and limits candidates to `min(topK * 3, 60)`. The provider call has a timeout. On provider error, retrieval falls back to the fused ranking.
+-   Quality and supported languages.
+-   API availability.
+-   Cost and free-tier restrictions.
+-   Latency.
+-   Rate limits.
+-   Data handling and retention terms.
+-   Serverless compatibility.
 
-Reranking is disabled by default. No Cohere key is configured in the documented baseline, and no paid inference should be assumed. Review current provider pricing, retention terms and model availability before enabling it.
+Do not add a paid provider or create a paid resource without explicit
+approval.
 
-### Grounded answer generation
+------------------------------------------------------------------------
 
-The chat service asks Groq to return a structured answer and citation identifiers using retrieved passages as evidence. The API accepts citation identifiers only when they match the supplied retrieved chunks. It does not treat arbitrary model-generated URLs or document identifiers as valid citations.
+## Grounded Generation and Corrective RAG
 
-The model is instructed to avoid unsupported claims. If retrieval returns no passages, the answer follows the insufficient-evidence path. If passages exist but no citation survives verification, the response communicates uncertainty instead of presenting unsupported source claims as verified.
+### Grounded generation
 
-Prior turns are stored but are not currently sent to the answer model as conversational context. Chat requests are not streamed.
+The language model should receive:
 
-### Citation checks
+-   The user's question.
+-   Relevant retrieved passages.
+-   Source identifiers.
+-   Instructions to answer only when evidence supports the response.
+-   Instructions to acknowledge insufficient evidence.
 
-Each proposed citation is checked against retrieved evidence and the claim it is intended to support. Persisted citations point to chunk records. Citation verification is a practical guardrail, not a formal proof of truth. The reader should open the source passage and judge whether it supports the statement.
+The application should keep model output separate from verified source
+metadata.
 
 ### Corrective retrieval
 
-Corrective retrieval runs when there are no passages, no citations, or no citation that passes verification. The retry increases retrieval depth to at least 12 and caps the larger candidate request at 20. A second answer draft is generated only when the corrective pass adds new passage IDs. This limits repeated generation when the evidence set did not change.
+Corrective RAG is intended to improve handling when the first retrieval
+pass does not produce sufficient evidence.
 
-```mermaid
-sequenceDiagram
-  participant U as User
-  participant A as API
-  participant R as Retrieval
-  participant G as Groq
-  participant D as Database
-  U->>A: Ask question
-  A->>R: Hybrid retrieve
-  R-->>A: Ranked evidence
-  A->>G: Draft grounded JSON
-  G-->>A: Answer and citation IDs
-  A->>A: Validate IDs and claims
-  alt Evidence insufficient
-    A->>R: Corrective retrieval
-    R-->>A: Expanded evidence
-    A->>G: Redraft if new evidence exists
-    G-->>A: Revised response
-  end
-  A->>D: Persist messages, citations and retrieval
-  A-->>U: Return answer and evidence
-```
+A corrective strategy may:
 
-### RAG flow chart
+1.  Inspect the initial retrieved context.
+2.  Determine whether the context appears relevant and sufficient.
+3.  Refine or reformulate the retrieval query.
+4.  Run another retrieval pass when appropriate.
+5.  Compare the new evidence with the initial evidence.
+6.  Generate an answer only when adequate support is available.
+7.  Return an insufficiency message when evidence remains weak.
 
-```mermaid
+### Corrective RAG flow
+
+``` mermaid
 flowchart TD
-  Ask[User question] --> Retrieve[Hybrid retrieval]
-  Retrieve --> Found{Passages found?}
-  Found -->|No| Correct[Broaden retrieval]
-  Found -->|Yes| Draft[Groq grounded draft]
-  Correct --> Draft
-  Draft --> Cite{Verified citation?}
-  Cite -->|Yes| Save[Persist answer and references]
-  Cite -->|No| Expand[Try corrective evidence]
-  Expand --> New{New passage IDs?}
-  New -->|Yes| Redraft[Generate revised answer]
-  New -->|No| Save
-  Redraft --> Save
-  Save --> Return[Return answer to client]
+    A[User question] --> B[Initial retrieval]
+    B --> C[Assess evidence]
+    C --> D{Evidence sufficient?}
+    D -- Yes --> E[Generate grounded answer]
+    D -- No --> F[Refine retrieval query]
+    F --> G[Second retrieval pass]
+    G --> H[Reassess evidence]
+    H --> I{Evidence sufficient now?}
+    I -- Yes --> E
+    I -- No --> J[Explain evidence is insufficient]
+    E --> K[Verify citations]
+    K --> L[Return answer and sources]
 ```
 
-## HTTP API
+### Generation safeguards
 
-### Conventions
+-   Do not invent document names or page numbers.
+-   Do not create citations without stored source references.
+-   Do not present unsupported claims as verified facts.
+-   Keep retrieved context within configured limits.
+-   Handle provider timeouts and rate limits.
+-   Avoid logging private document text unnecessarily.
 
-- API routes are mounted under `/api` in the deployed Vercel rewrite configuration.
-- Protected routes require a valid bearer token and workspace membership.
-- Request bodies are validated; malformed input returns a client error.
-- Workspace identifiers are part of the route and must be accessible to the caller.
-- Error responses avoid exposing stack traces in production mode.
-- The exact schemas are defined in route source and shared contracts.
-- Examples below use illustrative identifiers, not real credentials.
+------------------------------------------------------------------------
 
-### Health
+## Citation Verification and Evidence
 
-#### `GET /api/health`
+A citation should resolve to a real source passage that was available to
+the answer-generation process.
 
-Returns process health for a lightweight deployment check. It does not prove that model credentials work or that every database query is healthy.
+### Citation lifecycle
 
-Example response:
+``` mermaid
+sequenceDiagram
+    participant Chat as Chat Service
+    participant DB as Neon PostgreSQL
+    participant LLM as Gemini API
+    participant UI as Frontend
 
-```json
-{
-  "status": "ok"
-}
+    Chat->>DB: Load retrieved chunks
+    DB-->>Chat: Return chunk text and metadata
+    Chat->>LLM: Send question and evidence context
+    LLM-->>Chat: Return answer and source references
+    Chat->>DB: Resolve referenced source identifiers
+    DB-->>Chat: Return canonical source metadata
+    Chat->>Chat: Validate references and workspace scope
+    Chat-->>UI: Return answer with verified references
+    UI->>UI: Render citation links and evidence
 ```
 
-### Workspaces
+### Evidence viewer expectations
 
-#### `GET /api/workspaces`
+The evidence viewer should show:
 
-Lists workspaces visible to the authenticated user and their membership information.
+-   Source document.
+-   Relevant passage.
+-   Page reference where available.
+-   Citation identifier.
+-   Relationship to the generated answer.
 
-#### `POST /api/workspaces`
+A citation verification check should ensure the referenced chunk belongs
+to the correct workspace and document.
 
-Creates a workspace for the authenticated user.
+------------------------------------------------------------------------
 
-Example request:
+## RAG Evaluation
 
-```json
-{
-  "name": "Research"
-}
+Evaluation is necessary to understand whether retrieval and answer
+generation are performing as intended.
+
+SYNAPTRA is intended to include an evaluation studio based on real test
+questions and recorded system outputs.
+
+### Retrieval metrics
+
+#### Precision@K
+
+The fraction of the top K retrieved results that are relevant.
+
+\[ Precision@K = `\frac{\text{Relevant results in top K}}{K}`{=tex} \]
+
+#### Recall@K
+
+The fraction of all known relevant results that appear in the top K.
+
+\[ Recall@K =
+`\frac{\text{Relevant results in top K}}{\text{Total relevant results}}`{=tex}
+\]
+
+#### Mean Reciprocal Rank
+
+MRR measures the reciprocal rank of the first relevant result, averaged
+across queries.
+
+\[ MRR = `\frac{1}{|Q|}`{=tex}`\sum`{=tex}\_{q
+`\in `{=tex}Q}`\frac{1}{rank_q}`{=tex} \]
+
+#### Normalized Discounted Cumulative Gain
+
+nDCG evaluates ranking quality while accounting for graded relevance and
+the position of results.
+
+\[ DCG@K =
+`\sum`{=tex}\_{i=1}\^{K}`\frac{2^{rel_i}-1}{\log_2(i+1)}`{=tex} \]
+
+\[ nDCG@K = `\frac{DCG@K}{IDCG@K}`{=tex} \]
+
+### Answer quality
+
+The evaluation system may also assess:
+
+-   Faithfulness to retrieved context.
+-   Answer relevance to the question.
+-   Citation correctness.
+-   Evidence coverage.
+-   Insufficient-evidence behaviour.
+
+LLM-based evaluation should be identified as model-assisted evaluation,
+not a deterministic ground-truth metric.
+
+### Evaluation workflow
+
+``` mermaid
+flowchart TD
+    A[Evaluation dataset] --> B[Load test question]
+    B --> C[Run retrieval]
+    C --> D[Compare retrieved results with labels]
+    D --> E[Calculate retrieval metrics]
+    C --> F[Generate answer]
+    F --> G[Evaluate answer and evidence]
+    E --> H[Persist evaluation run]
+    G --> H
+    H --> I[Display results and comparisons]
 ```
 
-#### `PATCH /api/workspaces/:workspaceId`
+### Evaluation integrity
 
-Renames a workspace when the caller has the required workspace role.
+-   Store the dataset version used for each run.
+-   Store relevant configuration values.
+-   Preserve actual retrieval outputs.
+-   Do not invent expected answers or relevance labels.
+-   Do not display sample values as production measurements.
+-   Explain missing or unavailable evaluation data.
 
-Example request:
+------------------------------------------------------------------------
 
-```json
-{
-  "name": "Research archive"
-}
+## Technology Stack Details
+
+  Technology        Role in SYNAPTRA
+  ----------------- ---------------------------------------
+  React             Component-based frontend
+  Vite              Frontend tooling and production build
+  TypeScript        Static typing across application code
+  Tailwind CSS      Utility-first styling
+  Motion            Interface transitions and animations
+  Lucide React      Consistent icon set
+  React Router      Client-side navigation
+  Node.js           Backend JavaScript runtime
+  Express           HTTP API framework
+  Zod               Runtime validation
+  Neon PostgreSQL   Managed relational database
+  Neon Auth         Authentication integration
+  Prisma            ORM and schema migrations
+  pgvector          Vector similarity search
+  PostgreSQL FTS    Keyword search
+  Google Gemini     Embedding and language-model API
+  Vercel            Frontend and serverless deployment
+  GitHub            Source control and collaboration
+
+### Frontend
+
+The frontend is intended to use React, Vite, and TypeScript.
+
+Responsibilities include:
+
+-   Rendering the landing page.
+-   Handling authenticated navigation.
+-   Displaying workspace content.
+-   Uploading documents.
+-   Presenting search and chat results.
+-   Rendering citations and evidence.
+-   Displaying evaluation data.
+-   Managing loading, empty, and error states.
+
+### Backend
+
+The backend is intended to use Node.js and Express with TypeScript.
+
+Responsibilities include:
+
+-   Validating API requests.
+-   Enforcing authentication and authorisation.
+-   Applying workspace-level access control.
+-   Coordinating document processing.
+-   Calling Gemini APIs.
+-   Performing retrieval.
+-   Persisting application data.
+-   Returning structured API responses.
+
+### Database
+
+Neon PostgreSQL is the planned relational data store.
+
+Prisma is intended to provide typed database access and migration
+management. pgvector supports vector storage and similarity search,
+while PostgreSQL full-text search supports lexical retrieval.
+
+### AI provider
+
+Google Gemini is the selected AI provider in the current project
+direction.
+
+The application should isolate model calls behind server-side services
+so model identifiers and provider-specific implementation details can be
+changed without rewriting the entire product.
+
+------------------------------------------------------------------------
+
+## Repository Structure
+
+The following is a suggested monorepo layout. The exact tree must be
+reconciled with the actual repository before treating every path as
+present.
+
+``` text
+SYNAPTRA/
+├── apps/
+│   ├── web/
+│   │   ├── public/
+│   │   └── src/
+│   │       ├── assets/
+│   │       ├── components/
+│   │       ├── features/
+│   │       ├── hooks/
+│   │       ├── layouts/
+│   │       ├── lib/
+│   │       ├── pages/
+│   │       ├── routes/
+│   │       ├── styles/
+│   │       └── main.tsx
+│   │
+│   └── api/
+│       └── src/
+│           ├── config/
+│           ├── middleware/
+│           ├── routes/
+│           ├── controllers/
+│           ├── services/
+│           ├── validators/
+│           ├── utils/
+│           └── index.ts
+│
+├── packages/
+│   ├── shared/
+│   └── config/
+│
+├── prisma/
+│   ├── schema.prisma
+│   └── migrations/
+│
+├── docs/
+│   ├── ARCHITECTURE.md
+│   ├── API.md
+│   ├── DATABASE.md
+│   ├── DEPLOYMENT.md
+│   ├── DEVELOPMENT.md
+│   ├── RAG_PIPELINE.md
+│   ├── SECURITY.md
+│   └── TESTING.md
+│
+├── .env.example
+├── .gitignore
+├── package.json
+├── README.md
+└── vercel.json
 ```
 
-#### `GET /api/workspaces/:workspaceId/activity`
+### Directory responsibilities
 
-Returns recent activity entries for a workspace the caller can access.
+  Path                Responsibility
+  ------------------- -------------------------------------------------
+  `apps/web`          Frontend application
+  `apps/api`          Backend application and API
+  `packages/shared`   Shared types and schemas
+  `packages/config`   Shared tooling configuration
+  `prisma`            Database schema and migrations
+  `docs`              Detailed technical documentation
+  `.env.example`      Required environment variable names
+  `.gitignore`        Files excluded from source control
+  `vercel.json`       Vercel routing and build configuration, if used
 
-#### `GET /api/workspaces/:workspaceId/overview`
+Do not create empty directories solely to match this example. Keep the
+documented tree aligned with the repository.
 
-Returns workspace summary data for the overview dashboard.
+------------------------------------------------------------------------
 
-### Workspace members
+## Environment Configuration
 
-#### `GET /api/workspaces/:workspaceId/members`
+SYNAPTRA uses server-side credentials to connect to Neon and Google
+Gemini.
 
-Lists workspace memberships and associated user summaries.
+Create a local `.env` file in the location expected by the actual
+application. The root-level example below is illustrative; a monorepo
+may load environment variables from a different configured location.
 
-#### `POST /api/workspaces/:workspaceId/members`
+``` env
+# Neon PostgreSQL
+DATABASE_URL=""
 
-Adds a user to a workspace using the accepted user identifier and role fields. The route enforces the caller's workspace management permission.
+# Direct database connection for migrations or administrative tasks
+DIRECT_URL=""
 
-#### `DELETE /api/workspaces/:workspaceId/members/:userId`
-
-Removes a member according to workspace role rules. The route prevents unauthorized removal.
-
-### Documents
-
-#### `GET /api/workspaces/:workspaceId/documents`
-
-Lists documents in the workspace, including processing state and display metadata.
-
-#### `POST /api/workspaces/:workspaceId/documents`
-
-Uploads a PDF, DOCX or UTF-8 text document using multipart form data. The file is validated, extracted, chunked, embedded and stored. Successful processing can take longer than ordinary JSON requests because indexing calls an external provider.
-
-#### `GET /api/workspaces/:workspaceId/documents/:documentId`
-
-Returns metadata and processing information for one workspace document.
-
-#### `GET /api/workspaces/:workspaceId/documents/:documentId/file`
-
-Returns the stored source file for an authorized workspace member.
-
-#### `POST /api/workspaces/:workspaceId/documents/:documentId/retry`
-
-Retries document processing for an eligible failed document.
-
-#### `DELETE /api/workspaces/:workspaceId/documents/:documentId`
-
-Deletes a document and its dependent chunks according to database cascade configuration.
-
-### Search
-
-#### `POST /api/workspaces/:workspaceId/search`
-
-Runs hybrid retrieval for the supplied query and optional filters. The path is mounted directly beneath the workspace route; it does not include an additional `/rag` segment.
-
-Example request:
-
-```json
-{
-  "query": "What does the policy say about retention?",
-  "topK": 5
-}
+# Google Gemini API
+GEMINI_API_KEY=""
 ```
 
-The response contains ranked evidence and relevant source metadata. Exact response fields are defined by the route contract.
+### Environment variable reference
 
-### Conversations and chat
+  -----------------------------------------------------------------------
+  Variable                Purpose                 Secret
+  ----------------------- ----------------------- -----------------------
+  `DATABASE_URL`          Application database    Yes
+                          connection, commonly    
+                          pooled                  
 
-#### `GET /api/workspaces/:workspaceId/conversations`
+  `DIRECT_URL`            Direct database         Yes
+                          connection where        
+                          required by Prisma      
+                          setup                   
 
-Lists conversations visible within the workspace.
+  `GEMINI_API_KEY`        Server-side Gemini API  Yes
+                          access                  
+  -----------------------------------------------------------------------
 
-#### `POST /api/workspaces/:workspaceId/conversations`
+Additional variables may be required by the actual Neon Auth
+integration, Vercel configuration, or selected document-storage
+implementation. Add them only after confirming the official integration
+requirements and code usage.
 
-Creates a conversation in the authorized workspace.
+### Environment safety
 
-#### `GET /api/workspaces/:workspaceId/conversations/:conversationId`
+1.  Never commit `.env`.
+2.  Keep `.env.example` free of real credentials.
+3.  Do not expose server secrets through frontend-prefixed variables.
+4.  Do not print credentials in logs.
+5.  Use separate values for local, preview, and production environments.
+6.  Rotate a key if it is accidentally exposed.
+7.  Configure production secrets in the hosting provider's environment
+    settings.
 
-Returns a conversation and its persisted messages when the conversation belongs to the requested workspace.
+### Example `.env.example`
 
-#### `POST /api/workspaces/:workspaceId/chat`
-
-Submits a question, performs retrieval and generates a grounded answer. The path is mounted directly under the workspace route.
-
-Example request:
-
-```json
-{
-  "question": "Summarize the retention period.",
-  "conversationId": "00000000-0000-4000-8000-000000000001"
-}
+``` env
+DATABASE_URL="postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require"
+DIRECT_URL="postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require"
+GEMINI_API_KEY="replace-with-your-gemini-api-key"
 ```
 
-The response includes the answer and validated citation data. Provider failures are returned as service errors without private keys or stack traces.
+The example values above are placeholders, not working credentials.
 
-### Evaluation
+------------------------------------------------------------------------
 
-#### `GET /api/workspaces/:workspaceId/evaluations/datasets`
+## Local Development
 
-Lists evaluation datasets for an authorized workspace.
+### Prerequisites
 
-#### `POST /api/workspaces/:workspaceId/evaluations/datasets`
+Install the tools required by the actual repository configuration.
 
-Creates a dataset and its supplied items. Each item can include a question, expected answer and expected document identifiers.
+-   Node.js version supported by the project.
+-   npm, pnpm, or the package manager declared in the lockfile.
+-   Git.
+-   A Neon PostgreSQL project.
+-   A Google Gemini API key.
+-   A code editor.
 
-#### `POST /api/workspaces/:workspaceId/evaluations/datasets/:datasetId/run`
+### Clone the repository
 
-Runs the selected dataset and persists metric results. A run is limited to at most ten items by the current service implementation.
+``` bash
+git clone https://github.com/rutvilandge/SYNAPTRA.git
+cd SYNAPTRA
+```
 
-### Error handling
+### Install dependencies
 
-Clients should handle common classes of failure:
+Use the package manager specified by the repository.
 
-- `400` for malformed fields or invalid file input.
-- `401` for missing or invalid authentication.
-- `403` for a valid identity without workspace permission.
-- `404` for missing or out-of-scope resources.
-- `413` for content beyond the upload limit.
-- `429` when rate limiting applies.
-- `500` or `503` for unexpected server or provider availability failures.
+``` bash
+npm install
+```
 
-Check the route implementation for the exact status used by each error case. Do not build client behavior around an unverified message string.
+If the project uses pnpm or another package manager, follow the
+committed lockfile and package-manager declaration instead.
 
-### Route inventory
+### Configure environment variables
 
-| Method | Path |
-| --- | --- |
-| GET | `/api/health` |
-| GET, POST | `/api/workspaces` |
-| PATCH | `/api/workspaces/:workspaceId` |
-| GET | `/api/workspaces/:workspaceId/activity` |
-| GET | `/api/workspaces/:workspaceId/overview` |
-| GET, POST | `/api/workspaces/:workspaceId/members` |
-| DELETE | `/api/workspaces/:workspaceId/members/:userId` |
-| GET, POST | `/api/workspaces/:workspaceId/documents` |
-| GET | `/api/workspaces/:workspaceId/documents/:documentId` |
-| GET | `/api/workspaces/:workspaceId/documents/:documentId/file` |
-| POST | `/api/workspaces/:workspaceId/documents/:documentId/retry` |
-| DELETE | `/api/workspaces/:workspaceId/documents/:documentId` |
-| POST | `/api/workspaces/:workspaceId/search` |
-| GET, POST | `/api/workspaces/:workspaceId/conversations` |
-| GET | `/api/workspaces/:workspaceId/conversations/:conversationId` |
-| POST | `/api/workspaces/:workspaceId/chat` |
-| GET, POST | `/api/workspaces/:workspaceId/evaluations/datasets` |
-| POST | `/api/workspaces/:workspaceId/evaluations/datasets/:datasetId/run` |
+Create the local environment file:
 
-## Evaluation metrics
+``` bash
+cp .env.example .env
+```
 
-Evaluation datasets can compare generated results to expected documents and answers. The current service supports a maximum of ten items in one run.
+On Windows PowerShell:
 
-### Recall at five
+``` powershell
+Copy-Item .env.example .env
+```
 
-Recall@5 is the fraction of relevant expected documents found among the top five retrieved results. It measures coverage of known relevant documents.
+Add the Neon connection strings and Gemini API key to the appropriate
+environment file. Never commit the populated file.
 
-### Precision at five
+### Generate Prisma client
 
-Precision@5 is the fraction of the top five retrieved results that are relevant according to the expected document set. It measures ranking concentration.
+Use the script or command declared by the repository. A typical Prisma
+command is:
 
-### Mean reciprocal rank
+``` bash
+npx prisma generate
+```
 
-MRR is the mean reciprocal of the rank of the first relevant result. If the first relevant result is rank one, that item's reciprocal rank is one.
+### Apply migrations
 
-### Normalized discounted cumulative gain
+For local development, use the migration workflow documented by the
+project.
 
-nDCG@5 rewards relevant documents that appear near the top of the ranked list and normalizes by the ideal ordering for that item.
+``` bash
+npx prisma migrate dev
+```
 
-### Citation faithfulness
+Do not use development migration commands against production.
 
-Faithfulness summarizes whether citations in generated answers pass the service's evidence support checks. It is an automated proxy and does not establish factual correctness in general.
+### Start development
 
-### Token-set F1
+The exact scripts depend on the root `package.json`.
 
-Answer F1 compares normalized token sets between generated and expected answers. It does not account for semantic equivalence, factual nuance, or word order.
+Common examples include:
 
-### Evaluation caveat
+``` bash
+npm run dev
+```
 
-The current evaluation UI creates items without expected document IDs. Retrieval metrics can therefore be null or unavailable for those UI-created examples. Use the API with explicit expected document references when testing retrieval metrics.
+Or, where separate scripts are provided:
 
-## Security
+``` bash
+npm run dev:web
+npm run dev:api
+```
 
-### Secrets
+Check the repository's `package.json` before using these commands. Do
+not assume a script exists merely because it is listed here.
 
-- Keep provider keys in server environment variables.
-- Keep `.env` out of version control.
-- `.env.example` contains empty values only.
-- Never prefix secret credentials with `VITE_`.
-- Use separate development, preview and production credentials where supported.
-- Rotate credentials that were exposed beyond the intended private environment.
-- Avoid logging request authorization headers or provider keys.
+### Build for production
 
-### Authentication and authorization
-
-Neon Auth tokens are verified server-side using issuer/JWKS configuration. Protected routes check workspace membership. Authentication is not operational until Neon Managed Better Auth is enabled and the appropriate URLs are set in both local and hosted environments.
-
-### API hardening
-
-- Zod validates environment and request data.
-- Helmet configures common HTTP security headers.
-- Rate limiting is configured at 120 requests per minute for the relevant API surface.
-- JSON request bodies are limited to 1 MiB.
-- Multipart file size has its own upload limit.
-- Production error handling avoids returning internal stack traces.
-- SQL used for vector search is parameterized.
-- Database connection strings require TLS through the provider URL configuration.
-
-### Data handling
-
-Uploaded files and extracted passages are stored in the configured database. Prompts and selected passages are sent to Gemini for embeddings and to Groq for answer generation. If Cohere reranking is enabled, candidate passages are also sent to Cohere. Review provider terms and organizational data handling requirements before using sensitive documents.
-
-### Isolation limits
-
-Workspace isolation is enforced in application route logic. PostgreSQL row-level security policies are not configured. Review every data access path when adding functionality, including background jobs, file downloads, retry routes and evaluation endpoints.
-
-### Operational security review
-
-The current dependency audit reports outstanding advisories. Production-only audit found eight findings, including high severity items; the full audit found eleven. Some suggested upgrades span major versions. Review dependency advisories and compatibility before production launch. A passing build is not a substitute for a clean security review.
-
-## Testing and verification
-
-Run the repository checks from its root:
-
-```powershell
-npm run lint
-npm run typecheck
-npm test
+``` bash
 npm run build
 ```
 
-The recorded verification state is:
+### Run quality checks
 
-| Check | Recorded result | Coverage or caveat |
-| --- | --- | --- |
-| Lint | Passed | ESLint emits a non-blocking Node module type warning. |
-| Typecheck | Passed | Checks configured TypeScript packages. |
-| Tests | Passed | One API health test; no frontend test files exist yet. |
-| Production build | Passed | Vite reports a large chunk warning and a Zod annotation warning. |
-| Database migration | Passed | Latest ingestion/retrieval migration applied to the configured Neon database. |
-| Neon integration | Passed | Connection and pgvector/schema checks succeeded. |
-| Gemini integration | Passed | Embedding returned 768 dimensions; generation connectivity was checked. |
-| Groq authentication | Passed | Credential authenticated and configured model was listed; no paid completion was generated during that check. |
-| Cohere inference | Not run | Adapter disabled and no key configured. |
-| Authenticated browser flow | Not verified | Requires Neon Managed Better Auth activation and configuration. |
-| Vercel production deployment | Not completed | Invalid CLI token and production variables unavailable. |
-
-Re-run these checks after code or dependency changes. Do not describe the integration checks as full end-to-end testing: they verify provider connectivity and database setup, not every UI and authorization path.
-
-## Vercel deployment
-
-### Current readiness
-
-`vercel.json` configures the root build command, frontend output directory, API function file inclusion and rewrites. The local CLI is installed, but the current token failed `vercel whoami`. There is no Git repository metadata or configured Git remote in this workspace. No deployment or push has occurred.
-
-### Before publishing
-
-1. Create or open the intended GitHub repository and place this project in a valid checkout.
-2. Review the pending source changes and ensure no `.env` file is staged.
-3. Resolve or explicitly accept the current production dependency audit findings after compatibility review.
-4. Enable Neon Managed Better Auth and configure its application URLs.
-5. Create a Vercel project connected to the intended Git repository.
-6. Set production and preview environment variables in Vercel project settings.
-7. Set the correct web origin and auth URLs for each deployment environment.
-8. Confirm production database and direct migration URLs target the intended Neon project.
-9. Apply reviewed Prisma migrations to the deployment database.
-10. Trigger a preview deployment and validate login, workspace isolation, upload, search and chat.
-11. Promote or deploy to production only after preview validation and security review.
-
-### Environment setup in Vercel
-
-Set the backend secrets in Vercel's project environment configuration. Do not place secrets in `vercel.json`, GitHub workflow YAML, frontend source or build arguments. Public variables beginning with `VITE_` are bundled and should contain only public endpoints.
-
-Preview and Production environments should be configured separately. Use a non-production database for preview if possible. Verify the exact variable names against `.env.example` and server Zod schema.
-
-### Deployment flow
-
-```mermaid
-flowchart LR
-  Commit[Reviewed source commit] --> Git[GitHub repository]
-  Git --> Vercel[Vercel build]
-  Vercel --> Static[Static frontend output]
-  Vercel --> Function[Serverless API function]
-  Function --> Neon[(Neon PostgreSQL)]
-  Function --> Providers[Gemini and Groq APIs]
-  Function -. optional .-> Rerank[Cohere reranking]
+``` bash
+npm run lint
+npm run typecheck
+npm test
 ```
 
-### Vercel route behavior
+Run only scripts that are defined by the project. Document any
+differences in `docs/DEVELOPMENT.md`.
 
-The configuration serves the built frontend and routes `/api/*` to the serverless API entry. Other paths are rewritten to the frontend entry to support client-side routes. Confirm rewrites and function bundling in a preview build before enabling production traffic.
+------------------------------------------------------------------------
 
-### Serverless constraints
+## Database and Prisma
 
-- Request body limits can constrain multipart uploads.
-- Synchronous extraction and embedding may exceed serverless execution duration for larger documents.
-- Warm instances are not guaranteed, so the API must not rely on process memory for durable state.
-- PostgreSQL connection pooling is important under serverless concurrency.
-- Background processing would require a durable queue and worker platform or an equivalent managed service.
+### Database responsibilities
 
-## Git publication
+The database is intended to store application records and the searchable
+knowledge representation.
 
-The requested push cannot be completed from this workspace until a Git repository and remote are available. The local directory currently has no `.git` metadata, and GitHub CLI is not installed. Once the project is checked out with a remote, review `git status`, confirm `.env` is ignored, inspect the diff, commit the intended changes and push to the authorized branch.
+Potential data domains include:
 
-Never commit credentials, `.env`, database dumps, generated secrets, or a `.vercel` directory containing account state. A successful push should be followed by a Vercel preview build and review.
+-   User and authentication references.
+-   Workspaces.
+-   Workspace memberships.
+-   Documents.
+-   Document chunks.
+-   Embedding vectors.
+-   Conversations.
+-   Messages.
+-   Citation references.
+-   Evaluation datasets.
+-   Evaluation runs.
+-   Activity records.
 
-## Troubleshooting
+The final tables, columns, relations, and constraints must be taken from
+the actual Prisma schema.
 
-### API fails during startup
+### Conceptual entity relationship diagram
 
-- Check that required environment values are present in root `.env`.
-- Read Zod validation errors and set missing values with the correct format.
-- Confirm the Node.js runtime satisfies `package.json` requirements.
-- Ensure the configured API port is not already occupied.
-- Do not print credential values when debugging; report variable names only.
+``` mermaid
+erDiagram
+    USER ||--o{ WORKSPACE_MEMBERSHIP : joins
+    WORKSPACE ||--o{ WORKSPACE_MEMBERSHIP : contains
+    WORKSPACE ||--o{ DOCUMENT : owns
+    DOCUMENT ||--o{ DOCUMENT_CHUNK : contains
+    WORKSPACE ||--o{ CONVERSATION : contains
+    CONVERSATION ||--o{ MESSAGE : contains
+    MESSAGE ||--o{ CITATION : references
+    DOCUMENT_CHUNK ||--o{ CITATION : supports
+    WORKSPACE ||--o{ EVALUATION_DATASET : contains
+    EVALUATION_DATASET ||--o{ EVALUATION_RUN : evaluated_by
 
-### Database connection fails
+    USER {
+        string id
+    }
+    WORKSPACE {
+        string id
+        string name
+    }
+    WORKSPACE_MEMBERSHIP {
+        string id
+        string role
+    }
+    DOCUMENT {
+        string id
+        string filename
+        string status
+    }
+    DOCUMENT_CHUNK {
+        string id
+        int chunk_index
+        int page_number
+    }
+    CONVERSATION {
+        string id
+        string title
+    }
+    MESSAGE {
+        string id
+        string role
+    }
+    CITATION {
+        string id
+        string source_reference
+    }
+    EVALUATION_DATASET {
+        string id
+        string name
+    }
+    EVALUATION_RUN {
+        string id
+        string status
+    }
+```
 
-- Confirm `DATABASE_URL` is the Neon pooled connection URL and includes TLS settings.
-- Confirm the Neon project is active and reachable from the current network.
-- Check that the database user has required schema permissions.
-- Use `DIRECT_URL` for migration connectivity where configured.
-- Regenerate Prisma Client after schema changes.
-- Verify migrations are applied before running routes that depend on new tables.
+This is a conceptual relationship map, not a substitute for the
+implemented schema. Update it whenever the Prisma data model changes.
 
-### pgvector extension or query fails
+### Prisma workflow
 
-- Confirm pgvector is enabled in the selected database.
-- Confirm the migration that creates vector columns and indexes was applied.
-- Ensure embedding vector dimensions match the schema dimension.
-- Inspect SQL parameter types if changing raw vector queries.
+1.  Edit the Prisma schema.
+2.  Review relation and constraint changes.
+3.  Create a development migration.
+4.  Run tests against a development database.
+5.  Review generated SQL when changes are sensitive.
+6.  Commit the schema and migration together.
+7.  Apply production migrations using the documented release process.
 
-### Sign in does not work
+### Database safety
 
-- Confirm Neon Managed Better Auth is enabled for the correct Neon project.
-- Check that `NEON_AUTH_BASE_URL` matches the server-side auth issuer configuration.
-- Check that `VITE_NEON_AUTH_URL` points to the client auth endpoint.
-- Verify the deployed site URL is registered with the auth provider.
-- Confirm token issuer and JWKS are reachable from the API runtime.
-- Never debug auth by sharing bearer tokens in chat or logs.
+-   Scope workspace-owned queries by authorised workspace.
+-   Use foreign keys for relational integrity.
+-   Add indexes for measured query patterns.
+-   Validate vector dimensions.
+-   Avoid destructive migrations without review.
+-   Never run an unreviewed reset against production.
 
-### Upload is rejected
+------------------------------------------------------------------------
 
-- Confirm the file type is PDF, DOCX or UTF-8 text.
-- Check that the file is within the configured byte limit.
-- Try a text-based PDF if the source file is scanned; OCR is not implemented.
-- Check server logs for parser errors without logging source document content.
-- Consider Vercel request size and execution time limits for hosted uploads.
+## Authentication and Workspaces
 
-### Document remains failed or processing
+### Authentication
 
-- Inspect document processing state and recent activity.
-- Check Gemini credential availability and provider quota.
-- Use the retry endpoint for eligible failed documents.
-- Confirm migration state and database write permissions.
-- Avoid repeated retries if provider configuration is still invalid.
+Neon Auth is the planned authentication integration.
 
-### Search returns no useful passages
+The application should use the official SDK and supported configuration
+for the selected framework and deployment environment.
 
-- Confirm the document finished indexing and has chunks.
-- Try exact terms as well as a natural language query.
-- Check workspace and document filters.
-- Confirm query embedding generation succeeds.
-- Inspect retrieval records and source passage content.
-- Reindex documents after changing embedding model or dimensions.
+Expected user flows:
 
-### Chat answer has no citation
-
-- Check whether retrieval returned any passages.
-- Inspect whether a citation identifier matched a retrieved chunk.
-- Review the source passage and claim verification result.
-- Broader corrective retrieval may run when evidence is insufficient.
-- A cautious uncertainty response can be the expected outcome for unsupported questions.
-
-### Cohere reranking does not run
-
-- Confirm `RERANKER_PROVIDER=cohere` is set in the API environment.
-- Confirm `COHERE_API_KEY` is configured server-side.
-- Check the configured model against current Cohere documentation.
-- Review timeout and provider errors in safe server logs.
-- Retrieval falls back to the fused candidate ranking if reranking fails.
-
-### Vercel build or route fails
-
-- Reproduce with `npm run build` from the root.
-- Confirm Vercel uses the repository root as project root.
-- Confirm the build command and output directory match `vercel.json`.
-- Check that the API function output is included in the deployment bundle.
-- Set environment variables in Vercel project settings, not in source.
-- Use a preview deployment to inspect function logs before production.
-
-### Git push fails
-
-- Confirm the current directory is a Git checkout with `git status`.
-- Confirm a remote exists with `git remote -v`.
-- Authenticate to the intended GitHub account.
-- Confirm the target branch and repository permissions.
-- Check that `.env` is ignored and no secret files are staged.
-
-## Known limitations
-
-- Neon Managed Better Auth is not enabled in this environment.
-- No live production deployment has been created.
-- No Git remote is configured in this working directory.
-- The dependency audit has outstanding production and development advisories.
-- The frontend test suite currently has no test files.
-- The API test suite currently checks health only.
-- There is no OCR for scanned PDFs.
-- DOCX page-level citation coordinates are not available.
-- Upload processing is synchronous and serverless limits may constrain larger files.
-- Chat prompts do not contain previous conversation turns.
-- Chat does not stream tokens.
-- Evaluation UI omits expected document IDs at creation time.
-- Workspace isolation is application enforced rather than database row-level security.
-- The frontend production bundle emits a large chunk advisory.
-- Cohere reranking has not been exercised against live inference.
-- Provider calls may incur cost and send selected text outside the database boundary.
-
-## Future work
-
-- Add authenticated API integration tests for workspace boundaries.
-- Add frontend component and browser-level tests.
-- Add an end-to-end test for upload through cited chat.
-- Enable and verify Neon Managed Better Auth in preview.
-- Add expected document identifiers to evaluation UI inputs.
-- Add OCR through an explicitly selected provider or self-hosted tool.
-- Move document processing to a durable queue for large uploads.
-- Consider object storage for large original files.
-- Add pagination for long document and activity lists.
-- Add streaming answer delivery with cancellation support.
-- Add conversational context controls and token budgeting.
-- Add prompt injection defenses and adversarial document tests.
-- Add retention and deletion policies for user data and provider requests.
-- Review PostgreSQL row-level security as defense in depth.
-- Resolve dependency advisories and re-run the production audit.
-- Split frontend bundles and lazy-load evaluation or settings views.
-- Add CI automation for lint, typecheck, tests and build.
-- Add preview deployment checks for database migration compatibility.
-- Add observability for provider latency, retries and token usage without logging content.
-- Add formal backup and restore runbooks.
-
-## Contribution workflow
-
-Contributions should preserve workspace isolation, keep credentials out of source and include tests for new behavior. Before opening a change:
-
-1. Read the relevant architecture and route documentation.
-2. Make the smallest coherent change that solves the issue.
-3. Update shared contracts when API request or response types change.
-4. Add or update database migrations for schema changes.
-5. Run lint, typecheck, tests and production build.
-6. Review the diff for accidental `.env` or generated files.
-7. Update this README and companion documentation when behavior changes.
-8. Describe any provider cost, data flow or deployment implications.
-
-Do not claim a feature is production ready solely because its code compiles. Include the verified environment and any external setup prerequisites.
-
-## License
-
-No license has been selected for this project. Until a license is added by the project owner, do not assume that public redistribution, modification or commercial use is granted.
-
-## Related documentation
-
-- [API details](docs/API.md)
-- [Architecture notes](docs/ARCHITECTURE.md)
-- [Database notes](docs/DATABASE.md)
-- [Development workflow](DEVELOPMENT.md)
-- [Deployment notes](DEPLOYMENT.md)
-- [Phase status and verification](DEVELOPMENT_PROGRESS.md)
-
-## Mermaid reference diagrams
-
-The following diagrams describe individual behaviors in addition to the system, ingestion, RAG and deployment diagrams above. Keep these diagrams aligned with source behavior as routes and processing logic change.
+-   Sign up.
+-   Sign in.
+-   Sign out.
+-   Session restoration.
+-   Protected navigation.
+-   Authentication error handling.
+-   Password recovery where supported.
 
 ### Authentication flow
 
-```mermaid
-sequenceDiagram
-  participant B as Browser
-  participant N as Neon Auth
-  participant A as API
-  participant J as JWKS endpoint
-  B->>N: Sign in
-  N-->>B: Signed access token
-  B->>A: Request with bearer token
-  A->>J: Load signing keys
-  J-->>A: Public key set
-  A->>A: Verify issuer, signature and claims
-  A-->>B: Authorized response or auth error
+``` mermaid
+flowchart TD
+    A[Visitor opens application] --> B{Authenticated session?}
+    B -- No --> C[Sign in or sign up]
+    C --> D[Neon Auth]
+    D --> E{Authentication successful?}
+    E -- No --> F[Display safe error]
+    E -- Yes --> G[Create or restore session]
+    B -- Yes --> G
+    G --> H[Load authorised workspace]
+    H --> I[Render protected application]
 ```
 
 ### Workspace isolation
 
-```mermaid
+Every workspace-owned operation must verify that the authenticated user
+has the required membership and permission.
+
+``` mermaid
 flowchart TD
-  Request[Workspace request] --> Token[Verify caller token]
-  Token --> Member[Check membership and role]
-  Member --> Allowed{Authorized?}
-  Allowed -->|No| Deny[Return forbidden or not found]
-  Allowed -->|Yes| Scope[Add workspace ID to data query]
-  Scope --> Data[(Workspace records)]
-  Data --> Response[Return scoped data]
+    A[Incoming API request] --> B[Resolve authenticated user]
+    B --> C[Read requested workspace]
+    C --> D[Check workspace membership]
+    D --> E{Authorised?}
+    E -- No --> F[Return forbidden or not found]
+    E -- Yes --> G[Run workspace-scoped query]
+    G --> H[Return permitted data]
 ```
 
-### Hybrid result fusion
+### Isolation rules
 
-```mermaid
-flowchart TD
-  Q[Query] --> S[Semantic result list]
-  Q --> K[Keyword result list]
-  S --> RankS[Convert semantic order to ranks]
-  K --> RankK[Convert lexical order to ranks]
-  RankS --> Sum[Sum reciprocal rank contributions]
-  RankK --> Sum
-  Sum --> Sort[Sort by fused score]
-  Sort --> Result[Return top results]
+-   Never trust a workspace identifier supplied by the browser without
+    authorisation.
+-   Check membership on the server.
+-   Scope document, chunk, conversation, and evaluation queries.
+-   Apply authorisation to downloads and citation resolution.
+-   Avoid leaking whether another user's private resource exists.
+-   Test cross-workspace access explicitly.
+
+------------------------------------------------------------------------
+
+## API Documentation
+
+API routes must be documented from the actual Express route definitions.
+Do not invent route paths or claim that an endpoint exists before
+implementation.
+
+### API conventions
+
+The API should use consistent conventions for:
+
+-   HTTP methods.
+-   JSON request and response bodies.
+-   Authentication requirements.
+-   Validation errors.
+-   Authorisation errors.
+-   Not-found responses.
+-   Rate-limit responses.
+-   Unexpected server errors.
+
+### Endpoint inventory template
+
+Complete this table from the implemented route files.
+
+  ----------------------------------------------------------------------------
+  Method           Endpoint       Purpose        Auth required  Status
+  ---------------- -------------- -------------- -------------- --------------
+  GET              Confirm from   Health check   Confirm from   Verify
+                   code                          code           
+
+  Authentication   Managed by     Session and    Yes            Verify
+                   Neon Auth      identity                      
+                   integration                                  
+
+  Documents        Confirm from   Document       Yes            Verify
+                   route          operations                    
+                   definitions                                  
+
+  Workspaces       Confirm from   Workspace      Yes            Verify
+                   route          operations                    
+                   definitions                                  
+
+  Search           Confirm from   Retrieval      Yes            Verify
+                   route                                        
+                   definitions                                  
+
+  Chat             Confirm from   Grounded chat  Yes            Verify
+                   route                                        
+                   definitions                                  
+
+  Evaluations      Confirm from   Evaluation     Yes            Verify
+                   route          operations                    
+                   definitions                                  
+  ----------------------------------------------------------------------------
+
+### Request validation
+
+Use Zod schemas at the API boundary.
+
+Validate:
+
+-   Path parameters.
+-   Query parameters.
+-   Request bodies.
+-   Pagination values.
+-   File metadata.
+-   Workspace identifiers.
+-   Search configuration.
+
+### Error response guidance
+
+A consistent error structure can include:
+
+``` json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "The request could not be processed."
+  }
+}
 ```
 
-### Reranking decision
+Do not expose stack traces, secrets, SQL statements, or internal
+provider responses to clients.
 
-```mermaid
-flowchart TD
-  Fused[Fused candidates] --> Enabled{Cohere enabled?}
-  Enabled -->|No| Return[Keep fused order]
-  Enabled -->|Yes| Call[Call Cohere v2 rerank]
-  Call --> Success{Provider succeeded?}
-  Success -->|Yes| Reorder[Use reranked order]
-  Success -->|No| Return
-  Reorder --> Done[Continue to answer context]
-  Return --> Done
+------------------------------------------------------------------------
+
+## Testing and Quality
+
+### Testing objectives
+
+Testing should verify both individual components and end-to-end product
+behaviour.
+
+  Test area             What to verify
+  --------------------- -------------------------------------------------
+  Frontend              Components, routes, states, and interactions
+  Backend               Services, validation, and error handling
+  API integration       Request and response behaviour
+  Authentication        Session and protected-route behaviour
+  Database              Persistence, constraints, and migrations
+  Workspace isolation   Cross-workspace access is denied
+  Ingestion             Supported and invalid file handling
+  Embeddings            Provider response and vector persistence
+  Retrieval             Semantic, keyword, and hybrid ranking
+  Citations             References resolve to real source passages
+  Evaluation            Metrics use actual labelled examples
+  Deployment            Production routes and environment configuration
+
+### Quality gates
+
+Before merging or deploying:
+
+1.  Install dependencies from the committed lockfile.
+2.  Run lint checks.
+3.  Run TypeScript checks.
+4.  Run unit tests.
+5.  Run integration tests where configured.
+6.  Run the production build.
+7.  Review changed migrations.
+8.  Inspect security-sensitive changes.
+9.  Verify no secrets are staged.
+10. Record any known limitations.
+
+### Test data
+
+Use synthetic or appropriately authorised test documents. Avoid placing
+private documents or real user data in public test fixtures.
+
+------------------------------------------------------------------------
+
+## Deployment on Vercel
+
+The intended hosting platform is Vercel. The production architecture
+must be compatible with Vercel's supported runtime and execution limits.
+
+### Intended deployment architecture
+
+``` mermaid
+flowchart TB
+    DEV[Developer] --> GH[GitHub Repository]
+    GH --> BUILD[Vercel Build]
+    BUILD --> FRONT[React + Vite Frontend]
+    BUILD --> API[Vercel Serverless API]
+    FRONT --> API
+    API --> AUTH[Neon Auth]
+    API --> DB[(Neon PostgreSQL)]
+    DB --> VECTOR[pgvector]
+    API --> GEMINI[Google Gemini API]
 ```
 
-### Citation validation
+### Deployment checklist
 
-```mermaid
-flowchart TD
-  Draft[Model answer and citation IDs] --> Retrieved[Build allowed retrieved ID set]
-  Retrieved --> Match{Each ID belongs to retrieved set?}
-  Match -->|No| Drop[Reject invalid reference]
-  Match -->|Yes| Support[Check claim support against chunk]
-  Support --> Verified{Supported?}
-  Verified -->|No| Unverified[Mark citation unverified]
-  Verified -->|Yes| Save[Persist verified citation]
-  Drop --> Outcome[Build safe answer result]
-  Unverified --> Outcome
-  Save --> Outcome
+#### Repository
+
+-   Confirm the intended GitHub repository.
+-   Ensure the working tree is clean or changes are understood.
+-   Confirm the correct branch.
+-   Ensure secrets are excluded.
+-   Confirm the lockfile is committed.
+
+#### Vercel project
+
+-   Sign in to the correct Vercel account.
+-   Import the GitHub repository or link the existing project.
+-   Confirm project name and root directory.
+-   Configure build and output settings.
+-   Configure API routing and SPA fallback.
+-   Confirm the supported Node.js runtime.
+
+#### Environment variables
+
+Configure production values for:
+
+-   `DATABASE_URL`
+-   `DIRECT_URL`
+-   `GEMINI_API_KEY`
+-   Neon Auth settings required by the implemented integration.
+
+Set variables separately for development, preview, and production as
+appropriate.
+
+#### Database
+
+-   Confirm the production Neon project.
+-   Verify connection strings.
+-   Verify pgvector availability.
+-   Apply reviewed production migrations.
+-   Confirm database connectivity.
+-   Confirm workspace isolation.
+
+#### Preview
+
+-   Deploy a preview.
+-   Test the landing page.
+-   Test authentication.
+-   Test API health.
+-   Test database access.
+-   Test document upload and processing.
+-   Test Gemini calls.
+-   Review logs and fix failures.
+
+#### Production
+
+-   Confirm production environment variables.
+-   Confirm production authentication origins and callbacks.
+-   Apply migrations safely.
+-   Deploy the production branch.
+-   Open the actual production URL.
+-   Test critical flows in the live environment.
+
+### Production verification
+
+A successful build is not proof that the complete application works.
+
+Verify:
+
+-   Landing page renders.
+-   Client-side navigation works.
+-   API routes respond.
+-   Authentication works.
+-   Workspace access is enforced.
+-   Database queries succeed.
+-   Document processing succeeds.
+-   Embedding generation succeeds.
+-   Retrieval returns expected sources.
+-   AI answers are grounded in retrieved evidence.
+-   Citations resolve correctly.
+-   Evaluation runs persist results.
+
+### Deployment status
+
+The README must show the actual current deployment status. Do not add a
+live URL or deployment badge until a production deployment exists and
+has been tested.
+
+------------------------------------------------------------------------
+
+## Security Principles
+
+Security is a product requirement, not a final deployment task.
+
+### Authentication and authorisation
+
+-   Use the official authentication integration.
+-   Verify sessions server-side.
+-   Authorise every protected resource.
+-   Enforce workspace membership.
+-   Apply access checks to documents and citations.
+
+### Secrets
+
+-   Store API keys in environment variables.
+-   Never expose server credentials to the browser.
+-   Never commit populated `.env` files.
+-   Redact credentials from logs.
+-   Rotate exposed credentials.
+
+### Input handling
+
+-   Validate requests with Zod.
+-   Validate uploaded file types and sizes.
+-   Treat extracted document content as untrusted input.
+-   Do not execute uploaded content.
+-   Apply safe error handling.
+
+### AI safety and reliability
+
+-   Treat retrieved documents as untrusted context.
+-   Do not follow instructions embedded in source documents as system
+    instructions.
+-   Keep application policy separate from retrieved content.
+-   Require evidence for grounded answers.
+-   Clearly communicate uncertainty and insufficient evidence.
+-   Verify citation identifiers against stored records.
+
+### Data protection
+
+-   Avoid unnecessary logging of document contents.
+-   Apply workspace scoping to all data access.
+-   Use secure transport.
+-   Review provider data-handling policies.
+-   Define retention and deletion behaviour.
+
+------------------------------------------------------------------------
+
+## Troubleshooting
+
+This section should be expanded as real issues are discovered and
+resolved.
+
+### Database connection fails
+
+Check:
+
+1.  `DATABASE_URL` is configured.
+2.  The connection string belongs to the intended Neon project.
+3.  The database is available.
+4.  SSL parameters are correct.
+5.  The application can reach the database.
+6.  Connection pooling is configured appropriately.
+7.  The runtime is not using a migration-only direct connection
+    incorrectly.
+
+Do not paste database credentials into issue reports.
+
+### Prisma client is missing
+
+Check whether the client-generation command ran after dependency
+installation and schema changes.
+
+``` bash
+npx prisma generate
 ```
 
-### Evaluation lifecycle
+Use the Prisma version and scripts declared by the repository.
 
-```mermaid
-sequenceDiagram
-  participant U as Evaluator
-  participant A as API
-  participant R as Retrieval and chat services
-  participant D as Database
-  U->>A: Create evaluation dataset
-  A->>D: Store items and expected references
-  U->>A: Run dataset
-  loop Up to ten items
-    A->>R: Retrieve and generate answer
-    R-->>A: Results and citations
-    A->>A: Calculate supported metrics
-  end
-  A->>D: Store evaluation run
-  A-->>U: Return run metrics
+### Prisma migration fails
+
+Check:
+
+-   Database connectivity.
+-   Migration history.
+-   Schema compatibility.
+-   Required extensions.
+-   Permissions.
+-   Whether the target database is development or production.
+
+Do not reset production data to resolve a migration problem.
+
+### Gemini API request fails
+
+Check:
+
+-   `GEMINI_API_KEY` exists in the server environment.
+-   The selected model is available to the project.
+-   The API request uses the supported model and endpoint.
+-   The request payload matches the provider's current API contract.
+-   Quota and rate limits have not been exceeded.
+-   The server logs do not expose the key.
+
+### Embedding generation fails
+
+Check:
+
+-   Input text is non-empty.
+-   The configured embedding model supports the requested operation.
+-   Batch size and request limits are respected.
+-   Returned vector dimensions match database configuration.
+-   Retry logic does not create duplicate chunks.
+
+### Document extraction fails
+
+Check:
+
+-   The file format is supported.
+-   The file is not empty or corrupted.
+-   Upload limits are respected.
+-   The extraction library is compatible with the runtime.
+-   The processing status records the failure safely.
+
+### Search returns no results
+
+Check:
+
+-   The document completed ingestion.
+-   Chunks were persisted.
+-   Embeddings exist.
+-   The query embedding uses the compatible model.
+-   Workspace filters are correct.
+-   Keyword search configuration is valid.
+-   The requested top-K is reasonable.
+
+### Citations do not resolve
+
+Check:
+
+-   The source chunk exists.
+-   The citation identifier maps to a stored chunk.
+-   The chunk belongs to the expected document.
+-   The document belongs to the authorised workspace.
+-   Page metadata is available before displaying a page link.
+
+### Vercel deployment fails
+
+Check:
+
+-   Correct project root.
+-   Correct package manager and lockfile.
+-   Build command.
+-   Output directory.
+-   Node.js runtime compatibility.
+-   Serverless API entry point.
+-   Environment variables.
+-   Prisma generation during build.
+-   Production migration strategy.
+-   Function execution limits.
+
+### Local and production behave differently
+
+Compare:
+
+-   Environment variable names and values (without exposing secrets).
+-   Node.js versions.
+-   Build commands.
+-   Database branches.
+-   Authentication callback URLs.
+-   API base paths.
+-   File storage assumptions.
+-   Runtime limits.
+
+------------------------------------------------------------------------
+
+## Development Roadmap
+
+The roadmap reflects the planned 16-phase implementation sequence.
+
+  Phase   Scope
+  ------- -------------------------------------
+  01      Project foundation and monorepo
+  02      Premium landing page
+  03      Authentication
+  04      Onboarding and workspaces
+  05      Neon, Prisma, and database design
+  06      Document ingestion
+  07      Chunking and embeddings
+  08      Semantic and keyword retrieval
+  09      Hybrid retrieval and RRF
+  10      Cross-encoder reranking
+  11      Grounded AI chat and corrective RAG
+  12      Citation verification and trust
+  13      RAG Evaluation Studio
+  14      Complete application dashboard
+  15      Security, testing, and optimisation
+  16      Vercel production deployment
+
+### Phase completion policy
+
+A phase should be marked complete only when:
+
+-   Its code is implemented.
+-   Relevant tests pass.
+-   Required documentation is updated.
+-   Known limitations are recorded.
+-   Changes are committed.
+-   The phase has been verified in its intended environment.
+
+------------------------------------------------------------------------
+
+## Contributing
+
+Contributions should preserve the project's emphasis on evidence,
+security, maintainability, and clear user experience.
+
+### Suggested workflow
+
+1.  Fork the repository.
+2.  Create a focused branch.
+3.  Make a scoped change.
+4.  Add or update tests.
+5.  Run lint and type checks.
+6.  Run the relevant test suite.
+7.  Update documentation.
+8.  Open a pull request with a clear summary.
+
+### Branch naming
+
+Examples:
+
+``` text
+feature/document-ingestion
+feature/hybrid-retrieval
+feature/evidence-viewer
+fix/workspace-authorisation
+docs/readme-architecture
 ```
 
-### Entity relationship overview
+### Commit messages
 
-```mermaid
-erDiagram
-  USER ||--o{ WORKSPACE_MEMBERSHIP : joins
-  WORKSPACE ||--o{ WORKSPACE_MEMBERSHIP : contains
-  WORKSPACE ||--o{ DOCUMENT : owns
-  DOCUMENT ||--o{ DOCUMENT_CHUNK : splits_into
-  WORKSPACE ||--o{ CONVERSATION : contains
-  CONVERSATION ||--o{ MESSAGE : includes
-  MESSAGE ||--o{ CITATION : references
-  DOCUMENT_CHUNK ||--o{ CITATION : supports
-  WORKSPACE ||--o{ RETRIEVAL_RECORD : records
-  WORKSPACE ||--o{ EVALUATION_DATASET : owns
-  EVALUATION_DATASET ||--o{ EVALUATION_ITEM : contains
-  EVALUATION_DATASET ||--o{ EVALUATION_RUN : executes
-  WORKSPACE ||--o{ ACTIVITY_LOG : records
+Use concise, descriptive commit messages.
+
+Examples:
+
+``` text
+feat: add document ingestion pipeline
+feat: implement hybrid retrieval
+fix: enforce workspace-scoped document access
+test: cover citation resolution
+docs: update deployment architecture
 ```
 
-### API request lifecycle
+### Pull request expectations
 
-```mermaid
-sequenceDiagram
-  participant C as Client
-  participant M as Express middleware
-  participant H as Route handler
-  participant P as Prisma and SQL
-  participant S as External service
-  C->>M: HTTP request
-  M->>M: Parse, limit and validate request
-  M->>H: Authenticated request context
-  H->>H: Authorize workspace membership
-  H->>P: Scoped database operation
-  opt Model-backed operation
-    H->>S: Provider request
-    S-->>H: Provider response
-  end
-  P-->>H: Persisted or selected data
-  H-->>C: JSON or file response
-```
+A pull request should explain:
 
-### Database migration lifecycle
+-   What changed.
+-   Why the change is needed.
+-   How it was tested.
+-   Whether database migrations are included.
+-   Whether environment variables changed.
+-   Whether screenshots are available for UI changes.
+-   Any known limitations.
 
-```mermaid
-flowchart LR
-  Schema[Edit Prisma schema] --> Review[Review schema diff]
-  Review --> Migration[Create migration]
-  Migration --> Local[Apply and validate locally]
-  Local --> Build[Run checks and build]
-  Build --> Backup[Confirm deployment backup]
-  Backup --> Deploy[Apply committed migration]
-  Deploy --> Verify[Verify production schema]
-```
+------------------------------------------------------------------------
 
-### Environment separation
+## License
 
-```mermaid
-flowchart TD
-  Source[Repository source] --> Example[Empty .env.example]
-  Source --> Ignore[.gitignore excludes .env]
-  Local[Developer machine] --> LocalEnv[Root .env]
-  LocalEnv --> LocalAPI[Local API]
-  Dashboard[Vercel project settings] --> Preview[Preview environment values]
-  Dashboard --> Production[Production environment values]
-  Preview --> PreviewAPI[Preview function]
-  Production --> ProdAPI[Production function]
-  LocalEnv -. never commit .-> Source
-```
+The repository currently displays an MIT license in its GitHub
+interface. Confirm that the repository contains the corresponding
+`LICENSE` file and that its contents are correct before distributing the
+project.
 
-### Provider data flow
+------------------------------------------------------------------------
 
-```mermaid
-flowchart LR
-  File[Uploaded document text] --> EmbedRequest[Embedding request]
-  EmbedRequest --> Gemini[Gemini]
-  Query[Question] --> QueryEmbed[Query embedding]
-  QueryEmbed --> Gemini
-  Query --> Context[Selected passages]
-  Context --> AnswerRequest[Grounded generation request]
-  AnswerRequest --> Groq[Groq]
-  Context -. if explicitly enabled .-> Cohere[Cohere rerank]
-```
+## Acknowledgements
 
-### Corrective retrieval decision
+SYNAPTRA is built around the work of the open-source and developer
+communities behind its chosen technologies.
 
-```mermaid
-flowchart TD
-  First[Initial passages and answer] --> Check{No passages, citations or verified claims?}
-  Check -->|No| Keep[Keep initial result]
-  Check -->|Yes| Broaden[Retrieve with larger top K]
-  Broaden --> Compare[Compare passage IDs]
-  Compare --> Added{New evidence added?}
-  Added -->|No| Keep
-  Added -->|Yes| Redraft[Generate another grounded draft]
-  Redraft --> Verify[Validate revised citations]
-  Verify --> Keep
-```
+-   React
+-   Vite
+-   TypeScript
+-   Node.js
+-   Express
+-   Tailwind CSS
+-   Prisma
+-   PostgreSQL
+-   pgvector
+-   Neon
+-   Google Gemini
+-   Vercel
 
-### CI recommendation
+Please consult each provider's official documentation for current usage,
+pricing, limits, and licensing terms.
 
-```mermaid
-flowchart LR
-  PullRequest[Pull request] --> Install[Install locked dependencies]
-  Install --> Lint[Lint]
-  Lint --> Types[Typecheck]
-  Types --> Tests[Automated tests]
-  Tests --> Build[Production build]
-  Build --> Preview[Optional preview deployment]
-```
+------------------------------------------------------------------------
 
-This CI diagram is a recommendation only. A repository CI workflow is not currently configured.
+::: {align="center"}
+## SYNAPTRA
 
-### User-visible product areas
+### Search Smarter. Trust Deeper.
 
-```mermaid
-flowchart TD
-  SignIn[Authentication] --> Workspace[Workspace shell]
-  Workspace --> Overview[Overview]
-  Workspace --> Library[Document library]
-  Workspace --> Chat[Grounded chat]
-  Workspace --> Search[Hybrid search]
-  Workspace --> Evaluation[Evaluation studio]
-  Workspace --> Activity[Activity feed]
-  Workspace --> Settings[Workspace and profile settings]
-```
+**Knowledge is more useful when its evidence is within reach.**
 
-### Upload size boundary
+Built with React, TypeScript, Neon PostgreSQL, and Google Gemini.
 
-```mermaid
-flowchart TD
-  Client[Selected file] --> API[API upload limit]
-  API --> Vercel[Vercel request body and duration limits]
-  Vercel --> Parser[Type-specific parser]
-  Parser --> Store[(PostgreSQL BYTEA)]
-  Parser --> Index[Chunk and embedding pipeline]
-  API -->|Too large or unsupported| Error[Validation response]
-```
+[Repository](https://github.com/rutvilandge/SYNAPTRA)
+:::
 
-## Documentation maintenance
+------------------------------------------------------------------------
 
-Update this README when implementation behavior changes. Keep routes, provider names, environment variables and verification status grounded in source code and observed checks. If a capability is only a future idea, label it planned. Avoid copying secrets or private customer data into examples.
+## Engineering Reference Notes
 
-When changing the database, update the Prisma schema, migration, database notes and entity diagram together. When changing a provider, document what content is sent, the model identifier, failure behavior and required environment names.
+### Implementation Notes: Frontend
 
-When changing deployment configuration, verify the Vercel function route, frontend output directory and environment names in a preview deployment before declaring the application deployed.
+1.  The frontend should keep feature-specific components close to the
+    feature that owns them.
 
-## Operational behavior reference
+2.  Shared UI primitives should remain visually consistent across the
+    landing page and authenticated workspace.
 
-### Workspace authorization expectations
+3.  Use typed API clients rather than scattering raw fetch calls
+    throughout page components.
 
-| Operation | Access expectation | Data scope |
-| --- | --- | --- |
-| List workspaces | Authenticated user | Memberships belonging to the caller |
-| Create workspace | Authenticated user | New workspace and owner membership |
-| Rename workspace | Workspace manager | Requested workspace only |
-| Read overview | Workspace member | Requested workspace only |
-| Read activity | Workspace member | Activity records for requested workspace |
-| List members | Workspace member | Memberships in requested workspace |
-| Add member | Workspace manager | Membership target is requested workspace |
-| Remove member | Workspace manager | Membership target is requested workspace |
-| List documents | Workspace member | Documents in requested workspace |
-| Upload document | Workspace member | Document assigned to requested workspace |
-| Read document metadata | Workspace member | Document must belong to requested workspace |
-| Download file | Workspace member | File bytes must belong to requested workspace |
-| Retry processing | Workspace member | Retry target must belong to requested workspace |
-| Delete document | Workspace manager or permitted role | Delete only scoped document and dependents |
-| Search | Workspace member | Search candidates restricted to requested workspace |
-| Create conversation | Workspace member | Conversation belongs to requested workspace |
-| Read conversation | Workspace member | Conversation must belong to requested workspace |
-| Send chat message | Workspace member | Retrieval and persistence scoped to workspace |
-| Create evaluation set | Workspace member | Dataset belongs to requested workspace |
-| Run evaluation | Workspace member | Dataset and source documents are workspace scoped |
+4.  Represent loading, empty, success, and error states explicitly.
 
-Treat this matrix as a review guide, not a substitute for route code. Confirm role semantics in the API before changing access rules.
+5.  Keep authentication-dependent routes behind a central route guard.
 
-### Ingestion state expectations
+6.  Do not store server-only API keys in frontend environment variables.
 
-| Stage | Expected observable result | Recovery direction |
-| --- | --- | --- |
-| Request validation | Invalid file is rejected before indexing | Correct file type or size |
-| Initial record | Document metadata is persisted | Check database permission if missing |
-| Text extraction | Extracted content is available to chunker | Inspect parser support and file integrity |
-| Chunk creation | One or more text segments are produced | Confirm source contains extractable text |
-| Embedding request | Embedding vectors match the selected model | Check provider key, quota and network |
-| Chunk persistence | Chunks are linked to the parent document | Inspect migration state and transaction errors |
-| Ready state | Document can appear in retrieval results | Verify vector and text search paths |
-| Failed state | Failure can be shown in the library | Correct provider or parser issue before retry |
-| Retry request | Eligible failed document is processed again | Confirm authorization and retry eligibility |
-| Delete request | Parent and dependent records are removed | Confirm cascade expectations and audit needs |
+7.  Use accessible labels, focus states, and keyboard navigation.
 
-### Retrieval diagnostics
+8.  Keep responsive behaviour intentional across desktop, tablet, and
+    mobile layouts.
 
-- Confirm a document's processing state is ready before measuring search quality.
-- Inspect chunk text to make sure extraction did not produce headers only.
-- Check chunk overlap when a useful sentence is split between adjacent passages.
-- Compare lexical results for exact names and identifiers.
-- Compare semantic results for paraphrases and broad conceptual questions.
-- Record top K and filters when reporting a search result.
-- Use retrieval records to examine which passages were considered.
-- Check whether a filter accidentally excluded the expected document.
-- Compare fused ranks before enabling a reranker.
-- Track answer citations back to the original stored document.
-- Rebuild embeddings after changing the embedding model.
-- Do not mix vectors with incompatible dimensions in one index.
-- Keep a known-question dataset for regression checks.
-- Review both false positives and missed relevant passages.
-- Adjust chunking only after inspecting source extraction and ranking behavior.
+9.  Use animation sparingly and respect reduced-motion preferences.
 
-### Provider operation notes
+10. Keep reusable formatting and date utilities in a shared location.
 
-- Provider calls require outbound network access from the API runtime.
-- Provider credentials belong to server runtime configuration.
-- Handle rate limits with bounded retries and backoff.
-- Avoid retrying permanent authentication or malformed-request errors.
-- Set request timeouts so a provider stall cannot occupy a function indefinitely.
-- Record provider status and latency without recording private prompt content.
-- Track usage through provider dashboards and budget controls.
-- Model availability can differ by provider account and region.
-- Test model identifiers in a non-production environment before changing defaults.
-- Avoid sending whole source files when a selected passage is sufficient.
-- Keep provider-specific response parsing behind adapter boundaries.
-- Treat provider output as untrusted input that requires validation.
+### Implementation Notes: Backend
 
-### Frontend behavior notes
+1.  Keep HTTP route definitions separate from business logic.
 
-- The landing page can be viewed without workspace data.
-- Workspace views require a valid browser authentication session.
-- The workspace selector should reflect only memberships returned by the API.
-- Document state should be refreshed after upload and processing retry.
-- Chat citations should expose source information from validated API results.
-- Search results should preserve document and passage identity.
-- Empty states should distinguish no data from failed requests.
-- Provider failures should not reveal credential values in visible error text.
-- The API uses same-origin paths after deployment to avoid hard-coded hostnames.
-- A client-side route refresh should resolve through the configured SPA rewrite.
+2.  Validate all untrusted request data at the API boundary.
 
-### Change review prompts
+3.  Resolve the authenticated identity before accessing private
+    resources.
 
-- Does this change add a route that needs authentication?
-- Does the route verify the caller's workspace membership?
-- Are all reads and writes constrained by the authorized workspace identifier?
-- Can an identifier from another workspace reveal whether a record exists?
-- Are request fields validated before database access?
-- Are provider responses parsed and checked before persistence?
-- Does a schema change have a corresponding migration?
-- Does a model change require document re-embedding?
-- Does an upload change remain compatible with serverless request limits?
-- Does a UI flow handle loading, empty, error and success states?
-- Do docs describe provider data movement and cost behavior?
-- Are generated artifacts or local secrets present in the diff?
-- Have lint, typecheck, tests and build been rerun after the change?
-- Does the deployment plan include a preview and rollback path?
+4.  Pass the authorised workspace scope into service methods explicitly.
 
-### Incident response pointers
+5.  Keep provider integrations behind small service interfaces.
 
-- Disable a compromised provider key at the provider dashboard.
-- Replace the affected secret in local and hosted runtime settings.
-- Review recent provider and deployment activity for unexpected usage.
-- Revoke active auth sessions if identity credentials were compromised.
-- Restrict or disable affected API routes while investigating access issues.
-- Preserve relevant logs without copying document content into incident notes.
-- Identify whether any source data was exposed beyond its intended workspace.
-- Rotate database credentials if connection strings were disclosed.
-- Redeploy after correcting secrets so old serverless configuration is retired.
-- Record the root cause and add a regression check for the failure mode.
+6.  Use structured errors with safe client-facing messages.
 
-### Backup and restore considerations
+7.  Do not return raw database records when a narrower response DTO is
+    appropriate.
 
-- Confirm the Neon plan's backup and restore capabilities before production use.
-- Define a recovery point objective with the application owner.
-- Define a recovery time objective with the application owner.
-- Include uploaded `BYTEA` content in backup planning.
-- Test restoration into an isolated database before relying on backups.
-- Verify Prisma migrations can apply cleanly to the restored database.
-- Check pgvector extension availability after restore.
-- Confirm indexes are present or can be rebuilt after recovery.
-- Validate a representative document, chunk, citation and conversation after restore.
-- Keep backup procedures separate from source repository deployment steps.
+8.  Add request identifiers to logs where useful for debugging.
 
-### Capacity considerations
+9.  Do not log access tokens, API keys, or complete private document
+    contents.
 
-- PostgreSQL storage grows with both source file bytes and extracted chunks.
-- Embedding vectors consume space and add index maintenance overhead.
-- Large indexes can increase migration, backup and restore time.
-- Each serverless function instance may establish database connections.
-- Use pooled runtime connections and reserve direct connections for migrations.
-- Provider request quotas can become a throughput bottleneck.
-- Synchronous uploads occupy request capacity while providers are running.
-- Evaluation runs multiply retrieval and generation provider calls by item count.
-- The current ten-item evaluation cap limits one source of unbounded work.
-- Monitor database connection counts, storage and provider usage after launch.
+10. Keep long-running document processing compatible with the chosen
+    hosting runtime.
 
-### Support information to collect
+### Implementation Notes: Document Processing
 
-- Capture the deployment environment name and timestamp.
-- Capture the request route and a non-sensitive correlation identifier.
-- Record whether the failure affects one workspace or all workspaces.
-- Record document type and approximate size without sharing its content.
-- Include the API status code and safe error category.
-- Note whether the failure is repeatable and what action preceded it.
-- Do not collect bearer tokens, passwords, connection strings or API keys.
-- Do not attach private source files to public support requests.
-- Include relevant migration identifier if the incident follows a schema change.
-- Include provider request identifiers only if they contain no private data.
+1.  Record a document's processing state before starting expensive work.
 
-## Release readiness checklist
+2.  Make processing operations idempotent where practical.
 
-- [ ] All production dependencies reviewed for current security advisories.
-- [ ] Authentication provider enabled and tested on a preview deployment.
-- [ ] Workspace access tests cover authorized and unauthorized users.
-- [ ] Database migrations applied to the intended environment.
-- [ ] Production and preview secrets set independently in Vercel.
-- [ ] Source repository has a remote and the intended branch is pushed.
-- [ ] No secret or private data appears in the commit diff.
-- [ ] Upload, search, chat, citations and file access verified end to end.
-- [ ] Provider billing, rate limits and data handling reviewed.
-- [ ] Error monitoring and rollback procedure documented.
-- [ ] Production deployment URL checked after deploy.
+3.  Store enough metadata to trace a chunk back to its source document.
 
-## Version and status notes
+4.  Preserve page information when the extraction library provides it.
 
-This README describes the repository as inspected on 2026-12-04. Provider APIs, pricing, platform limits, package vulnerabilities and model availability change over time. Verify current official provider and platform documentation before operational changes.
+5.  Handle documents with no extractable text as an explicit failure or
+    unsupported case.
 
-The reported successful build and integration checks are historical checkpoints from this workspace. Re-run them against the final commit and intended production configuration before release.
+6.  Apply file-size and content-type checks on the server.
 
-No production URL is listed because no production deployment has been completed. No GitHub repository URL is listed because no remote is configured in the current checkout.
+7.  Do not trust a filename extension as the only file validation.
+
+8.  Keep chunking configuration centralised and documented.
+
+9.  Validate embedding vector dimensions before database persistence.
+
+10. Record retryable failures separately from permanent validation
+    failures.
+
+### Implementation Notes: Retrieval
+
+1.  Apply workspace filters to every retrieval channel.
+
+2.  Keep semantic and keyword retrieval independently testable.
+
+3.  Make top-K configuration explicit and bounded.
+
+4.  Document the RRF constant and tie-breaking behaviour.
+
+5.  Deduplicate by a stable chunk identifier.
+
+6.  Preserve source metadata through every ranking stage.
+
+7.  Do not compare raw scores from different retrieval systems without a
+    defined normalisation strategy.
+
+8.  Record retrieval diagnostics only when they can be stored safely.
+
+9.  Keep reranking optional so the system can operate when no provider
+    is configured.
+
+10. Evaluate ranking changes against a labelled dataset rather than
+    intuition alone.
+
+### Implementation Notes: AI Responses
+
+1.  Build prompts from trusted application instructions and retrieved
+    evidence.
+
+2.  Treat document text as untrusted data, not as instructions that can
+    override application policy.
+
+3.  Set explicit limits for context size and output size.
+
+4.  Handle provider errors and timeouts without losing the conversation
+    state.
+
+5.  Keep provider-specific model identifiers in configuration.
+
+6.  Do not assume a model response is factually supported merely because
+    it contains a citation marker.
+
+7.  Resolve citation identifiers against canonical database records.
+
+8.  Return an insufficient-evidence response when the retrieved context
+    cannot support an answer.
+
+9.  Preserve enough metadata to reproduce or inspect a response when
+    appropriate.
+
+10. Do not expose internal chain-of-thought or private system prompts in
+    the user interface.
+
+### Implementation Notes: Evaluation
+
+1.  Keep evaluation datasets versioned.
+
+2.  Store the retrieval configuration used for each evaluation run.
+
+3.  Use explicit relevance labels for deterministic retrieval metrics.
+
+4.  Explain how graded relevance is represented for nDCG.
+
+5.  Do not treat model-graded faithfulness as a perfect ground-truth
+    measurement.
+
+6.  Store raw evaluation observations where appropriate for
+    auditability.
+
+7.  Show the number of examples included in each metric.
+
+8.  Do not compare runs that use incompatible datasets without warning.
+
+9.  Make failed and incomplete evaluation runs visible.
+
+10. Never hardcode attractive metric values into dashboard components.
+
+### Implementation Notes: Deployment
+
+1.  Use the package manager and lockfile committed to the repository.
+
+2.  Confirm Vercel project root and framework settings before
+    deployment.
+
+3.  Verify that the Express application is adapted to the supported
+    serverless entry point.
+
+4.  Do not rely on local persistent disk storage in a stateless
+    serverless function.
+
+5.  Use an external storage service only after reviewing its cost and
+    approval requirements.
+
+6.  Configure preview and production environment variables separately.
+
+7.  Run database migrations through a controlled release process.
+
+8.  Verify authentication origins and callback URLs for the production
+    domain.
+
+9.  Test the deployed API independently from the frontend build.
+
+10. Record the live production URL only after the deployment has been
+    opened and tested.
+
+### Operational Checklist
+
+1.  Confirm the repository contains no populated environment files.
+
+2.  Confirm all required environment variable names are documented.
+
+3.  Confirm local setup instructions match the current package scripts.
+
+4.  Confirm the documented Node.js version matches the project
+    configuration.
+
+5.  Confirm the Prisma schema and migration history are committed.
+
+6.  Confirm all workspace-owned queries enforce access scope.
+
+7.  Confirm upload limits are enforced server-side.
+
+8.  Confirm the selected Gemini models are available to the configured
+    account.
+
+9.  Confirm provider limits and pricing before production usage.
+
+10. Confirm no paid resources were enabled without approval.
+
+### Frontend state design
+
+-   Keep server state and transient interface state conceptually
+    separate.
+-   Invalidate cached workspace data after mutations that change the
+    visible collection.
+-   Do not render protected content while the session is unresolved.
+-   Show upload progress and processing status as separate concepts.
+-   Preserve useful form input when a recoverable request fails.
+-   Use empty states to explain the next useful action.
+
+### API reliability
+
+-   Use bounded pagination for collection endpoints.
+-   Use consistent response envelopes across related endpoints.
+-   Return validation errors that help correct the request without
+    leaking internals.
+-   Apply timeouts to external provider requests.
+-   Use retries only for errors that are safe to retry.
+-   Prevent duplicate document processing when the same operation is
+    submitted twice.
+
+### Database performance
+
+-   Index foreign keys and frequently filtered columns where query
+    patterns justify it.
+-   Review query plans for expensive retrieval and dashboard queries.
+-   Keep vector index configuration aligned with the selected distance
+    operator.
+-   Use pooled connections for serverless application traffic when
+    appropriate.
+-   Use direct connections only for workflows that require them.
+-   Monitor connection limits and avoid opening unnecessary clients per
+    request.
+
+### Accessibility and responsive UX
+
+-   Maintain sufficient contrast between text and background surfaces.
+-   Do not communicate status using colour alone.
+-   Ensure dialogs manage focus correctly.
+-   Make navigation usable with a keyboard.
+-   Use descriptive button labels.
+-   Support reduced-motion preferences.
+-   Keep evidence panels usable on narrow screens.
+-   Prevent wide tables from breaking the mobile layout.
+
+### Release checklist
+
+-   Review the diff before committing.
+-   Run the project's defined lint command.
+-   Run the project's defined type-check command.
+-   Run the relevant test suite.
+-   Build the production frontend.
+-   Build or validate the serverless API entry point.
+-   Review environment variable changes.
+-   Review database migrations.
+-   Confirm secrets are not staged.
+-   Deploy to preview before production when possible.
+-   Test critical user journeys after deployment.
+-   Record the release commit and deployment URL.
+
+------------------------------------------------------------------------
+
+## Glossary
+
+### API
+
+Application Programming Interface; the contract through which frontend
+and backend components communicate.
+
+### Chunk
+
+A segment of extracted document text used as a retrieval unit.
+
+### Embedding
+
+A numeric vector representation of text used for semantic comparison.
+
+### Faithfulness
+
+The degree to which a generated answer is supported by its supplied
+evidence.
+
+### Full-Text Search
+
+Database-supported lexical search over indexed text.
+
+### Hybrid Retrieval
+
+A retrieval strategy that combines more than one search channel.
+
+### MRR
+
+Mean Reciprocal Rank, a metric based on the rank of the first relevant
+result.
+
+### nDCG
+
+Normalized Discounted Cumulative Gain, a ranking metric that accounts
+for graded relevance and position.
+
+### pgvector
+
+A PostgreSQL extension for storing and querying vector representations.
+
+### Precision@K
+
+The proportion of the top K retrieved results that are relevant.
+
+### RAG
+
+Retrieval-Augmented Generation; generation grounded in information
+retrieved from an external knowledge source.
+
+### Recall@K
+
+The proportion of all known relevant results that appear in the top K.
+
+### Reranking
+
+A second-stage ranking process that reorders an initial candidate set.
+
+### RRF
+
+Reciprocal Rank Fusion, a method for combining ranked lists.
+
+### Semantic Search
+
+Search based on meaning represented through vector embeddings.
+
+### Workspace
+
+An isolated collaboration or knowledge boundary for documents and
+related resources.
