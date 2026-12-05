@@ -1,5 +1,6 @@
 <div align="center">
-# 🧠 SYNAPTRA
+
+### 🧠 SYNAPTRA
 
 ### Search Smarter. Trust Deeper.
 
