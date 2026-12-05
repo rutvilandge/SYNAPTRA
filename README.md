@@ -94,15 +94,15 @@ evidence, and trustworthy answers.**
 
 ## Overview
 
-SYNAPTRA is planned as an AI-powered knowledge intelligence workspace
-that helps users search, understand, and interrogate their own
-documents.
+SYNAPTRA is an AI-powered knowledge workspace that helps users search,
+understand, and interrogate their own documents.
 
-Instead of treating an AI response as an isolated answer, SYNAPTRA is
-designed to connect each response to retrieved source material. The
-intended experience combines document ingestion, semantic search,
-keyword search, hybrid ranking, grounded generation, and citation
-inspection in one workspace.
+Instead of treating an AI response as an isolated answer, SYNAPTRA
+connects responses to retrieved source material. The application
+implements document ingestion, semantic search, keyword search, hybrid
+ranking, Gemini grounded generation, and citation inspection in one
+workspace. Authenticated use requires enabling Neon Managed Better Auth
+and configuring the actual branch Auth URL.
 
 The product is built around a simple principle:
 
@@ -137,25 +137,25 @@ SYNAPTRA brings together:
 
 ### Project status
 
-SYNAPTRA is being developed in phases. This README describes the
-intended product architecture and developer workflow. Feature
-completion, API routes, database schema, and deployment status must be
-updated against the current repository and verified implementation.
+SYNAPTRA is implemented as a 16-phase React, Express, Neon, Prisma, and
+Gemini application. The production frontend and serverless API are
+deployed on Vercel. Workspace routes require Neon Managed Better Auth,
+which remains an external setup step for the project owner.
 
-  Area                            Intended status
-  ------------------------------- ---------------------------------------
-  Product foundation              In development
-  Premium landing page            In development
-  Authentication                  Planned / integration in progress
-  Workspaces                      Planned
-  Document ingestion              Planned
-  Embeddings and vector storage   Planned
-  Hybrid retrieval                Planned
-  Reranking                       Provider approval required
-  Grounded AI chat                Planned
-  Citation verification           Planned
-  Evaluation studio               Planned
-  Vercel production deployment    Not confirmed until live verification
+  Area                            Current status
+  ------------------------------- --------------------------------------------
+  Product foundation              Implemented; lint, types, tests, build pass
+  Premium landing page            Deployed with the pink-and-white theme
+  Authentication                  Code ready; waits for Neon Auth URL/activation
+  Workspaces                      Implemented; requires authentication
+  Document ingestion              PDF, DOCX and TXT pipeline implemented
+  Embeddings and vector storage   Gemini 768D vectors in Neon pgvector
+  Hybrid retrieval                Semantic + PostgreSQL full-text + RRF
+  Reranking                       Optional Cohere adapter; disabled by default
+  Grounded AI chat                Gemini generation with corrective retrieval
+  Citation verification           Groq claim verifier and passage-linked sources
+  Evaluation studio               Implemented; workspace-authenticated
+  Vercel production deployment    https://synaptra-chi.vercel.app
 
 ------------------------------------------------------------------------
 
@@ -597,7 +597,9 @@ An embedding model maps text into a numeric vector representation.
 Similarity between vectors can be used to identify semantically related
 passages.
 
-The planned embedding provider is Google Gemini.
+Google Gemini generates document and query embeddings with
+`gemini-embedding-001` at 768 dimensions. The API also uses the Gemini
+Interactions API for structured, evidence-grounded answer generation.
 
 Embedding configuration should be centralised rather than scattered
 across the codebase. The selected model and vector dimensions must be
@@ -979,11 +981,12 @@ Responsibilities include:
 
 ### Database
 
-Neon PostgreSQL is the planned relational data store.
+Neon PostgreSQL is the production relational data store. pgvector and
+PostgreSQL full-text indexes support the hybrid retrieval pipeline.
 
-Prisma is intended to provide typed database access and migration
-management. pgvector supports vector storage and similarity search,
-while PostgreSQL full-text search supports lexical retrieval.
+Prisma ORM 7 with the Neon serverless adapter provides typed database
+access and migration management. Vector similarity and full-text search
+are combined with Reciprocal Rank Fusion.
 
 ### AI provider
 
@@ -1358,7 +1361,9 @@ implemented schema. Update it whenever the Prisma data model changes.
 
 ### Authentication
 
-Neon Auth is the planned authentication integration.
+The frontend and backend integrate the official Neon Managed Better
+Auth SDK and JWT/JWKS verification. The owner must enable Managed Better
+Auth and provide the branch Auth URL before live authentication can work.
 
 The application should use the official SDK and supported configuration
 for the selected framework and deployment environment.
@@ -1548,8 +1553,9 @@ private documents or real user data in public test fixtures.
 
 ## Deployment on Vercel
 
-The intended hosting platform is Vercel. The production architecture
-must be compatible with Vercel's supported runtime and execution limits.
+The frontend and Express API are deployed to Vercel in one project. The
+React/Vite output is static; the Express API runs through a Vercel Node
+serverless function.
 
 ### Intended deployment architecture
 
@@ -1579,11 +1585,9 @@ flowchart TB
 #### Vercel project
 
 -   Sign in to the correct Vercel account.
--   Import the GitHub repository or link the existing project.
--   Confirm project name and root directory.
--   Configure build and output settings.
--   Configure API routing and SPA fallback.
--   Confirm the supported Node.js runtime.
+-   The linked Vercel project is named `synaptra` under `rutvilandge`.
+-   `vercel.json` configures the root build, Vite output, API routing, and SPA fallback.
+-   The Express app is bundled as a serverless Node function.
 
 #### Environment variables
 
@@ -1592,10 +1596,12 @@ Configure production values for:
 -   `DATABASE_URL`
 -   `DIRECT_URL`
 -   `GEMINI_API_KEY`
+-   `GROQ_API_KEY`
 -   Neon Auth settings required by the implemented integration.
 
-Set variables separately for development, preview, and production as
-appropriate.
+Database and AI variables are configured in Vercel Preview and
+Production. Add `NEON_AUTH_BASE_URL` and `VITE_NEON_AUTH_URL` after the
+owner enables Managed Better Auth; no Auth URL is currently configured.
 
 #### Database
 

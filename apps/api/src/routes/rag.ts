@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { prisma } from '../db/client.js';
 import { searchInput } from './documents.js';
 import { retrieveHybrid, type RetrievedPassage } from '../services/retrieval.js';
-import { draftGroundedAnswer, verifyClaim } from '../services/groq.js';
+import { draftGroundedAnswer } from '../services/gemini.js';
+import { verifyClaim } from '../services/groq.js';
 import { routeParam } from '../middleware/auth.js';
 
 export const ragRouter = Router({ mergeParams: true });
@@ -22,7 +23,7 @@ const conversationInput = z.object({ conversationId: z.string().optional(), ques
 async function answerWithEvidence(workspaceId: string, conversationId: string, question: string, topK: number) {
   const first = await retrieveHybrid(workspaceId, question, { topK, conversationId });
   let passages: RetrievedPassage[] = first.results;
-  let draft = await draftGroundedAnswer(question, passages);
+  let draft = await draftGroundedAnswer(question, passages.map(({ id, content }) => ({ id, text: content })));
   let verified = await Promise.all(draft.citations.map(async (citation) => {
     const passage = passages.find(({ id }) => id === citation.chunkId);
     return { ...citation, passage, verified: passage ? await verifyClaim(citation.claim, passage.content) : false };
@@ -34,7 +35,7 @@ async function answerWithEvidence(workspaceId: string, conversationId: string, q
     passages = [...passages, ...corrective.results.filter(({ id }) => !ids.has(id))];
     if (passages.length > first.results.length) {
       corrected = true;
-      draft = await draftGroundedAnswer(question, passages);
+      draft = await draftGroundedAnswer(question, passages.map(({ id, content }) => ({ id, text: content })));
       verified = await Promise.all(draft.citations.map(async (citation) => {
         const passage = passages.find(({ id }) => id === citation.chunkId);
         return { ...citation, passage, verified: passage ? await verifyClaim(citation.claim, passage.content) : false };

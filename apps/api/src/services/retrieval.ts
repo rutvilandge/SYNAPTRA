@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client';
+import { Prisma } from '../generated/prisma/client.js';
 import { prisma } from '../db/client.js';
 import { embedText } from './gemini.js';
 import { env } from '../config/env.js';

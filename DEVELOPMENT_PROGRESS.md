@@ -1,43 +1,39 @@
 # Development progress
 
-The 16-phase implementation is in place through evaluation and workspace UI. Three items remain external or deliberately gated: enabling Neon Managed Better Auth, choosing an approved reranking provider, and connecting/publishing through the user's GitHub and Vercel accounts.
+The implementation covers all 16 planned phases. The deployed application and GitHub repository are current through the latest committed visual redesign. Neon Managed Better Auth activation is the remaining external gate for sign-in and authenticated end-to-end workflows; no Auth URL is present in local or Vercel environments.
 
-| Phase | Status | Current result |
+| Phase | Status | Verified result |
 |---|---|---|
-| 1. Project foundation | COMPLETED | TypeScript monorepo, shared contracts, API and web builds, Vercel serverless entry, root environment loading, lint and test commands. |
-| 2. Premium landing page | COMPLETED | Responsive landing page now describes the actual workflow without fabricated sample documents or citations. |
-| 3. Authentication | WAITING FOR USER | Neon Managed Better Auth client and JWT/JWKS API verification are implemented. Enable it in Neon and set `NEON_AUTH_BASE_URL` plus `VITE_NEON_AUTH_URL` locally and in Vercel. |
-| 4. Onboarding and workspaces | COMPLETED | Create/list/rename workspaces, membership access, initial workspace flow, user profile and member management. Requires Phase 3 auth activation for live use. |
-| 5. Database and Prisma | COMPLETED | Neon connection and pgvector verified; Prisma schema and migrations deployed, including the latest ingestion/retrieval migration. |
-| 6. Document ingestion | COMPLETED | PDF, DOCX and UTF-8 TXT uploads, validation, deduplication, storage in PostgreSQL, processing/retry/delete and activity logging. |
-| 7. Chunking and embeddings | COMPLETED | Configurable overlapping chunks and Gemini `gemini-embedding-001` 768-dimensional vector indexing. Connectivity verified. |
-| 8. Semantic and keyword retrieval | COMPLETED | pgvector similarity plus PostgreSQL full-text search, with document filtering and diagnostics. |
-| 9. Hybrid retrieval and RRF | COMPLETED | Reciprocal Rank Fusion combines both retrieval channels and saves retrieval records. |
-| 10. Cross-encoder reranking | WAITING FOR USER | Cohere Rerank v2 adapter is implemented as an explicit opt-in (`RERANKER_PROVIDER=cohere`); default is disabled and no Cohere key is configured. Enable only after deciding on provider usage/cost. |
-| 11. Grounded AI chat | COMPLETED | Groq grounded generation, persisted conversations/messages, evidence-only prompts, citation IDs constrained to retrieved passages, and corrective retrieval. Groq model-list auth verified without generating a completion. |
-| 12. Citation verification | COMPLETED | Claim support checks, persisted citations, and insufficient-evidence response path. |
-| 13. RAG evaluation studio | COMPLETED | Dataset creation and runs with Recall@5, Precision@5, MRR, nDCG@5, citation faithfulness and token-F1 metrics. |
-| 14. Complete dashboard | COMPLETED | Protected workspace shell with library, chat, hybrid search, evaluations, activity, workspace/profile settings, and membership controls. |
-| 15. Security, testing, optimization | IN PROGRESS | Zod env validation, server-side secrets, JWT/JWKS auth, route membership checks, helmet, rate limits, upload bounds, lint/typecheck/test/build. Final local checks: lint, typecheck, tests and production build pass; automated tests cover API health only and the web suite has no test files. Further authenticated end-to-end tests require Neon Auth activation. npm audit reports 11 total findings; production-only audit reports 8 (1 moderate, 7 high), including Prisma 6, React Router 6, and PostCSS advisories. Review compatible fixes before production. Vite warns that the main JavaScript chunk is 611 KB minified (176.5 KB gzip). |
-| 16. Vercel production deployment | WAITING FOR USER | Build passes, but no `.git` metadata or `.vercel` project link exists. `vercel whoami` reports logged out. GitHub CLI is not installed. A Git remote, authenticated Vercel account, and production environment variables are required to push and deploy. |
+| 1. Project foundation | COMPLETE | TypeScript workspaces, shared contracts, Zod configuration, lint/test/build commands, Vercel serverless adapter. |
+| 2. Premium landing page | COMPLETE | Responsive cream/pink editorial design, document workspace hero, repaired product preview, no materials grid or circular network illustration. |
+| 3. Authentication | WAITING FOR NEON AUTH URL | Official `@neon/auth` 0.8.2 client, sign-up/sign-in/sign-out/reset/session UI, JWT/JWKS API checks and protected routes are implemented. Managed Better Auth is not enabled/configured in environments yet. |
+| 4. Onboarding and workspaces | IMPLEMENTED; AUTH-GATED | Workspace creation, listing, rename, membership, profile, and onboarding paths are implemented; live use depends on Phase 3. |
+| 5. Database and Prisma | COMPLETE | Prisma ORM 7.10.1 with Neon serverless adapter, direct URL for migrations, no pending migrations, live connection and pgvector verified. |
+| 6. Document ingestion | IMPLEMENTED; AUTH-GATED | PDF/DOCX/TXT validation, extraction, chunking, storage, retries, deduplication, and activity logs. Full authenticated upload test awaits Phase 3. |
+| 7. Chunking and embeddings | COMPLETE | Gemini `gemini-embedding-001`, 768-dimensional vectors; live embedding check passed. |
+| 8. Semantic and keyword retrieval | IMPLEMENTED; AUTH-GATED | pgvector cosine search, PostgreSQL full-text search, document filtering and diagnostics. |
+| 9. Hybrid retrieval and RRF | IMPLEMENTED; AUTH-GATED | Reciprocal Rank Fusion joins semantic and keyword results and records retrieval diagnostics. |
+| 10. Cross-encoder reranking | OPTIONAL; DISABLED | Cohere integration is opt-in and remains disabled. No provider key or paid reranking request is configured. |
+| 11. Grounded AI chat and corrective RAG | IMPLEMENTED; AUTH-GATED | Gemini generates schema-constrained, evidence-grounded answers; corrective retrieval retries weak evidence; Groq remains the claim-support verifier. Provider checks passed. |
+| 12. Citation verification | IMPLEMENTED; AUTH-GATED | Citations are restricted to retrieved chunk IDs, checked against source passages, persisted, and insufficient evidence is surfaced. |
+| 13. RAG Evaluation Studio | IMPLEMENTED; AUTH-GATED | Dataset and run APIs/UI include Recall@5, Precision@5, MRR, nDCG@5, citation faithfulness, and token-F1. |
+| 14. Complete dashboard | IMPLEMENTED; AUTH-GATED | Protected workspace UI includes documents, chat, search, evaluations, activity, settings, and membership controls. |
+| 15. Security, testing, optimization | VERIFIED WITH LIMITS | Prisma/Neon, React Router and Vitest upgraded; `npm audit` and production-only audit report zero advisories. Lint, typecheck, build, two API tests and provider checks pass. Web suite has no test files. Main JS chunk is about 628 KB minified (180 KB gzip). Authenticated E2E awaits Phase 3. |
+| 16. Vercel deployment | DEPLOYED | Project `synaptra`, production alias `https://synaptra-chi.vercel.app`, latest verified deployment `dpl_7ite9SDW1gboGTeScxzj9qb2Jgox`. GitHub `main` was pushed through `42d00e4`; newer in-progress security/RAG changes still need commit, push, and deployment. |
 
-## Verified in this workspace
+## Current verification
 
-- `npm run typecheck` — passed.
-- `npm run lint` — passed (Node emits a non-blocking module-type warning for the ESLint config).
-- `npm test` — passed; API health: 1 test; frontend has no test files yet.
-- `npm run build` — passed.
-- `npm run db:deploy` — applied migration `20261204092000_ingestion_retrieval` to the supplied Neon database.
-- `npm run check:integrations` — Neon connected, pgvector enabled; Gemini embedding returns 768 dimensions; Gemini generation passed; Groq credentials authenticated and configured model is listed.
+- `npm run build`: Prisma Client generation, shared/API/web TypeScript builds and Vite production build passed.
+- `npm run typecheck`: passed.
+- `npm run lint`: passed (Node prints a non-blocking module-type warning for the ESLint config).
+- `npm test`: API tests pass; web test command passes with no web test files found.
+- `npm audit`: zero vulnerabilities after dependency upgrades and the Effect patch override.
+- `npm run db:deploy`: completed with no pending migrations; no reset or data deletion was performed.
+- `npm run check:integrations`: Neon connected, pgvector enabled, Gemini embeddings returned 768 dimensions, structured Gemini generation passed with allowed citation IDs, and Groq auth/model check passed.
+- Production homepage and `/api/health` returned successfully using authenticated Vercel CLI requests.
+- The production Vercel project currently has `DATABASE_URL`, `DIRECT_URL`, `GEMINI_API_KEY`, and `GROQ_API_KEY`; `NEON_AUTH_BASE_URL` and `VITE_NEON_AUTH_URL` are absent.
+- `README.md` is 1,690 lines, above the 700-line requirement.
 
-## Needed to close external gates
+## Remaining external gate
 
-1. Enable Managed Better Auth for the Neon project; put the Auth Base URL in local root `.env` and Vercel variables as described in `.env.example`.
-2. Decide whether a reranker may use a paid provider or should remain disabled. No paid inference was triggered during these checks.
-3. Sign in to GitHub/Vercel in the local environment or provide a configured checkout and deployment target. The working folder does not contain Git metadata, and nothing has been pushed or deployed.
-
-## Final local verification
-
-- README specification completed: 1,464 lines, 1,115 nonblank lines, and 21 Mermaid diagrams.
-- Final lint, typecheck, test and production build reruns passed. The API test suite has one health test; the frontend suite currently has no test files.
-- Vercel status checked: CLI reports logged out, and there is no `.vercel` project link. This workspace also has no `.git` metadata, so no push or deployment URL exists.
+Enable Managed Better Auth for the Neon branch and provide its actual Auth URL. Then configure `NEON_AUTH_BASE_URL` and `VITE_NEON_AUTH_URL` in local root `.env`, and in Vercel Preview/Production, add localhost and production origins as Neon trusted domains, and run actual registration, login, logout, reset, session, protected-route, and authenticated RAG tests. Do not substitute the database URL for the Auth URL.

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import mammoth from 'mammoth';
-import { DocumentStatus } from '@prisma/client';
+import { DocumentStatus } from '../generated/prisma/enums.js';
 import { prisma } from '../db/client.js';
 import { env } from '../config/env.js';
 import { chunkPages, type TextPage } from './chunking.js';

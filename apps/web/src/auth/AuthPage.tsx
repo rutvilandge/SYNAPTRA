@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Fingerprint } from 'lucide-react';
 import { useAuth } from './AuthContext';
 
 export function AuthPage() {
-  const { user, loading, configured, signIn, signUp, resetPassword } = useAuth();
+  const { user, loading, error: sessionError, configured, signIn, signUp, resetPassword } = useAuth();
   const [params] = useSearchParams();
   const [mode, setMode] = useState<'signin' | 'signup' | 'reset'>(params.get('flow') === 'reset' ? 'reset' : 'signin');
   const [name, setName] = useState('');
@@ -33,7 +33,8 @@ export function AuthPage() {
       <div className="eyebrow"><span className="eyebrow-line" /> {mode === 'signup' ? 'A BETTER PLACE FOR YOUR KNOWLEDGE' : mode === 'reset' ? 'ACCOUNT RECOVERY' : 'WELCOME BACK'}</div>
       <h1>{mode === 'signup' ? 'Create your workspace account.' : mode === 'reset' ? 'Reset your password.' : 'Your evidence awaits.'}</h1>
       <p className="auth-intro">{mode === 'signup' ? 'Start a private, evidence-first knowledge workspace.' : 'Sign in to continue to your knowledge workspace.'}</p>
-      {!configured && <div className="auth-notice">Neon Auth is not configured yet. Enable Managed Better Auth in Neon Console and set <code>VITE_NEON_AUTH_URL</code> in your local environment.</div>}
+      {!configured && <div className="auth-notice">Neon Auth is not configured yet. Enable Managed Better Auth in Neon Console and set its Auth URL as <code>VITE_NEON_AUTH_URL</code> in the repository root <code>.env</code>. The PostgreSQL database URL is not an Auth URL.</div>}
+      {sessionError && <div className="form-error" role="alert">{sessionError}</div>}
       {error && <div className="form-error" role="alert">{error}</div>}{notice && <div className="form-success" role="status">{notice}</div>}
       <form onSubmit={submit} className="auth-form">
         {mode === 'signup' && <label>Your name<input required maxLength={100} autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} /></label>}
