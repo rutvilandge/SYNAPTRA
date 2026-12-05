@@ -44,7 +44,7 @@ function Header() {
   return <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
     <div className="nav-wrap"><Wordmark />
       <nav className={`nav-links${open ? ' nav-open' : ''}`} aria-label="Main navigation">
-        <a href="#product" onClick={close}>Product</a><a href="#features" onClick={close}>Features</a><a href="#how-it-works" onClick={close}>How it works</a><a href="#architecture" onClick={close}>RAG architecture</a><a href="#technology" onClick={close}>Technology</a>
+        <a href="#product" onClick={close}>Product</a><a href="#features" onClick={close}>Features</a><a href="#how-it-works" onClick={close}>How it works</a><a href="#architecture" onClick={close}>RAG architecture</a>
         <Link to="/auth" className="mobile-signin" onClick={close}>Sign in</Link>
       </nav>
       <div className="nav-actions"><Link className="sign-in" to="/auth">Sign in</Link><Link className="button button-small" to="/auth">Get started <ArrowUpRight size={15} /></Link></div>
@@ -86,8 +86,18 @@ function Hero() {
 function ProductPreview() {
   return <section className="preview-section section-pad" id="product"><div className="page-shell">
     <div className="section-heading preview-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> A CLOSER LOOK</div><h2>Answers with their<br /><em>receipts.</em></h2></div><p>A private research workspace keeps your question, answer, and source evidence together.</p></div>
-    <div className="demo-label"><span className="demo-dot" /> YOUR WORKSPACE <span>Sign in to view your own indexed documents and live citations</span></div>
-    <div className="preview-window"><div className="preview-main"><div className="preview-topline"><span>PRIVATE LIBRARY <span className="slash">/</span> ASK</span><span className="preview-status">Evidence mode</span></div>
+    <div className="demo-label"><span className="demo-dot" /> PRODUCT PREVIEW <span>Example document workspace</span></div>
+    <div className="preview-window">
+      <aside className="preview-sidebar" aria-label="Example workspace navigation">
+        <div className="preview-sidebar-head"><span>KNOWLEDGE LIBRARY</span><BookOpen size={14} /></div>
+        <div className="library-choice selected"><span className="collection-icon"><BookOpen size={14} /></span><span>Research library<small>Example collection</small></span></div>
+        <div className="sidebar-divider" />
+        <div className="sidebar-caption">SAMPLE SOURCES</div>
+        <div className="doc-mini"><span className="pdf-tag">PDF</span><span>Research brief<small>12 pages · indexed</small></span></div>
+        <div className="doc-mini"><span className="pdf-tag doc-tag-alt">TXT</span><span>Field notes<small>8 passages · indexed</small></span></div>
+        <div className="sidebar-bottom"><span className="avatar-dot">S</span><span>Private workspace<small>Evidence stays connected</small></span></div>
+      </aside>
+      <div className="preview-main"><div className="preview-topline"><span>RESEARCH LIBRARY <span className="slash">/</span> ASK</span><span className="preview-status">Evidence mode</span></div>
       <div className="question-block"><span className="question-label">YOUR QUESTION</span><p>Ask a question about the documents in your workspace.</p></div>
       <div className="answer-block"><div className="answer-title"><span className="answer-icon"><Sparkles size={14} /></span><span>GROUNDED ANSWER</span></div><p>Answers are generated from retrieved passages in your own indexed documents. Each citation links back to its source passage so you can inspect the evidence.</p><p className="answer-secondary">Upload a PDF, DOCX, or TXT file to get started.</p>
         <div className="citation-list"><div className="citation-card"><span className="citation-number">↳</span><span className="citation-info"><strong>Source passages appear here</strong><small>Document, page, and claim verification</small></span></div></div>
@@ -124,21 +134,16 @@ function TrustSection() {
   return <section className="trust-section section-pad"><div className="page-shell trust-layout"><div className="trust-copy"><div className="eyebrow"><span className="eyebrow-line" /> TRUST, WITH CONTEXT</div><h2>Confidence comes<br />from <em>seeing why.</em></h2><p>Useful answers should make their supporting evidence easy to examine. SYNAPTRA is being designed to show its work, so you can decide what to trust.</p><a className="text-link" href="#product">See the evidence preview <ArrowRight size={15} /></a></div><div className="trust-list"><div><span className="trust-index">01</span><span><strong>Answers grounded in retrieved documents</strong><small>Responses use the passages returned for your question.</small></span><Check size={17} /></div><div><span className="trust-index">02</span><span><strong>Source-linked citations</strong><small>Trace a claim to its document and page reference.</small></span><Check size={17} /></div><div><span className="trust-index">03</span><span><strong>Evidence you can inspect</strong><small>Open cited passages and read the context yourself.</small></span><Check size={17} /></div><div><span className="trust-index">04</span><span><strong>Checks for unsupported claims</strong><small>Surface where an answer reaches beyond retrieved evidence.</small></span><Check size={17} /></div><div><span className="trust-index">05</span><span><strong>Retrieval quality you can evaluate</strong><small>Measure system behaviour with explicit evaluation runs.</small></span><Check size={17} /></div></div></div></section>;
 }
 
-function Technology() {
-  const stack = ['React', 'TypeScript', 'Node.js', 'Express', 'PostgreSQL', 'pgvector', 'Prisma', 'Gemini embeddings', 'Groq', 'Vercel'];
-  return <section className="technology-section section-pad" id="technology"><div className="page-shell tech-layout"><div><div className="eyebrow"><span className="eyebrow-line" /> THE MATERIALS</div><h2>Built on a<br /><em>considered stack.</em></h2><p>Modern tools, selected for a dependable foundation across the interface, retrieval layer, and deployment.</p></div><div className="tech-list">{stack.map((tech, i) => <div key={tech}><span>{String(i + 1).padStart(2, '0')}</span><strong>{tech}</strong><ArrowUpRight size={14} /></div>)}</div></div></section>;
-}
-
 function FinalCTA() {
-  return <section className="final-cta" id="get-started"><div className="cta-ornament cta-ornament-one" /><div className="cta-ornament cta-ornament-two" /><div className="page-shell cta-content"><div className="eyebrow eyebrow-light"><span className="eyebrow-line" /> YOUR NEXT QUESTION IS WAITING</div><h2>Turn your documents<br />into knowledge you<br />can <em>explore.</em></h2><p>A more considered way to find the signal in everything you know.</p><Link to="/auth" className="button button-cream">Get started <ArrowUpRight size={16} /></Link><span className="cta-note">Bring your documents. Keep the evidence close.</span></div></section>;
+  return <section className="final-cta" id="get-started"><div className="page-shell cta-layout"><div className="cta-content"><div className="eyebrow eyebrow-light"><span className="eyebrow-line" /> YOUR NEXT QUESTION IS WAITING</div><h2>Turn your documents<br />into knowledge you<br />can <em>explore.</em></h2></div><div className="cta-action"><p>Bring your documents together. Find the evidence behind every answer.</p><Link to="/auth" className="button button-cream">Explore SYNAPTRA <ArrowUpRight size={16} /></Link><span className="cta-note">A calmer way to work with what you know.</span></div></div></section>;
 }
 
 function Footer() {
-  return <footer className="site-footer"><div className="page-shell"><div className="footer-main"><div className="footer-brand"><Wordmark light /><p>An evidence-first knowledge system<br />for the questions that matter.</p></div><div className="footer-column"><span>EXPLORE</span><a href="#product">Product preview</a><a href="#features">Features</a><a href="#how-it-works">How it works</a><a href="#architecture">RAG architecture</a></div><div className="footer-column"><span>FOUNDATION</span><a href="#technology">Technology</a><a href="#technology">Retrieval</a><a href="#technology">Trust &amp; evidence</a><a href="https://github.com/rutvilandge/SYNAPTRA" target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={12} /></a></div><div className="footer-signoff"><span className="footer-sigil">S.</span><span>KNOWLEDGE, CONNECTED.</span></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} SYNAPTRA</span><span>Thoughtfully built for evidence-led work.</span><a href="#top">Back to top ↑</a></div></div></footer>;
+  return <footer className="site-footer"><div className="page-shell"><div className="footer-main"><div className="footer-brand"><Wordmark light /><p>An evidence-first knowledge system<br />for the questions that matter.</p></div><div className="footer-column"><span>EXPLORE</span><a href="#product">Product preview</a><a href="#features">Features</a><a href="#how-it-works">How it works</a><a href="#architecture">RAG architecture</a></div><div className="footer-column"><span>FOUNDATION</span><a href="#architecture">Retrieval</a><a href="#architecture">Trust &amp; evidence</a><a href="https://github.com/rutvilandge/SYNAPTRA" target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={12} /></a></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} SYNAPTRA</span><span>Thoughtfully built for evidence-led work.</span><a href="#top">Back to top ↑</a></div></div></footer>;
 }
 
 function LandingPage() {
-  return <><a className="skip-link" href="#main">Skip to content</a><div id="top"><Header /></div><main id="main"><Hero /><ProductPreview /><FeatureSection /><PipelineSection /><Architecture /><TrustSection /><Technology /><FinalCTA /></main><Footer /></>;
+  return <><a className="skip-link" href="#main">Skip to content</a><div id="top"><Header /></div><main id="main"><Hero /><ProductPreview /><FeatureSection /><PipelineSection /><Architecture /><TrustSection /><FinalCTA /></main><Footer /></>;
 }
 
 function ProtectedWorkspace() {
