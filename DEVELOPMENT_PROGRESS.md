@@ -18,8 +18,8 @@ The implementation covers all 16 planned phases. The deployed application and Gi
 | 12. Citation verification | IMPLEMENTED; AUTH-GATED | Citations are restricted to retrieved chunk IDs, checked against source passages, persisted, and insufficient evidence is surfaced. |
 | 13. RAG Evaluation Studio | IMPLEMENTED; AUTH-GATED | Dataset and run APIs/UI include Recall@5, Precision@5, MRR, nDCG@5, citation faithfulness, and token-F1. |
 | 14. Complete dashboard | IMPLEMENTED; AUTH-GATED | Protected workspace UI includes documents, chat, search, evaluations, activity, settings, and membership controls. |
-| 15. Security, testing, optimization | VERIFIED WITH LIMITS | Prisma/Neon, React Router and Vitest upgraded; `npm audit` and production-only audit report zero advisories. Lint, typecheck, build, two API tests and provider checks pass. Web suite has no test files. Main JS chunk is about 628 KB minified (180 KB gzip). Authenticated E2E awaits Phase 3. |
-| 16. Vercel deployment | DEPLOYED | Project `synaptra`, production alias `https://synaptra-chi.vercel.app`, latest verified deployment `dpl_7ite9SDW1gboGTeScxzj9qb2Jgox`. GitHub `main` was pushed through `42d00e4`; newer in-progress security/RAG changes still need commit, push, and deployment. |
+| 15. Security, testing, optimization | VERIFIED WITH LIMITS | Prisma/Neon, React Router and Vitest upgraded; production dependency audit reports zero advisories. Lint, typecheck, build, two API tests and live Neon/Gemini/Groq checks pass. Web suite has no test files. Main JS chunk is about 789 KB minified (228 KB gzip). Authenticated E2E awaits Phase 3. |
+| 16. Vercel deployment | DEPLOYED | Project `synaptra`, production alias `https://synaptra-chi.vercel.app`, latest verified deployment `dpl_EcU5AdqabkoCQMje6GGG3gUHWtfQ`. GitHub `main` is current through `4a98156`; homepage and `/api/health` return HTTP 200. |
 
 ## Current verification
 
@@ -27,12 +27,12 @@ The implementation covers all 16 planned phases. The deployed application and Gi
 - `npm run typecheck`: passed.
 - `npm run lint`: passed (Node prints a non-blocking module-type warning for the ESLint config).
 - `npm test`: API tests pass; web test command passes with no web test files found.
-- `npm audit`: zero vulnerabilities after dependency upgrades and the Effect patch override.
+- `npm audit --omit=dev`: zero production dependency vulnerabilities after dependency upgrades and the Effect patch override.
 - `npm run db:deploy`: completed with no pending migrations; no reset or data deletion was performed.
 - `npm run check:integrations`: Neon connected, pgvector enabled, Gemini embeddings returned 768 dimensions, structured Gemini generation passed with allowed citation IDs, and Groq auth/model check passed.
-- Production homepage and `/api/health` returned successfully using authenticated Vercel CLI requests.
+- Production deployment `dpl_EcU5AdqabkoCQMje6GGG3gUHWtfQ` is Ready; production homepage and `/api/health` returned HTTP 200, with health payload `{"status":"ok","service":"SYNAPTRA"}`.
 - The production Vercel project currently has `DATABASE_URL`, `DIRECT_URL`, `GEMINI_API_KEY`, and `GROQ_API_KEY`; `NEON_AUTH_BASE_URL` and `VITE_NEON_AUTH_URL` are absent.
-- `README.md` is 1,690 lines, above the 700-line requirement.
+- `README.md` is 2,317 lines, above the 700-line requirement.
 
 ## Remaining external gate
 
