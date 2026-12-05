@@ -27,7 +27,6 @@ evidence, and trustworthy answers.**
 ------------------------------------------------------------------------
 
 <div align="center">
-## Technology Stack
 
 ### Frontend
 
