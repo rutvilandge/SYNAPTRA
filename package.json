@@ -35,6 +35,7 @@
     "@prisma/client": "^6.19.0",
     "braces": "^3.0.3",
     "encodeurl": "^2.0.3",
+    "mime-db": "1.52.0",
     "negotiator": "^1.1.0",
     "picomatch": "^4.0.7",
     "postcss-selector-parser": "^6.1.6"
