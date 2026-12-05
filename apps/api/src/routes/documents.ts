@@ -76,4 +76,4 @@ documentsRouter.delete('/:documentId', async (request, response, next) => {
   } catch (error) { next(error); }
 });
 
-export const searchInput = z.object({ query: z.string().trim().min(1).max(4000), topK: z.coerce.number().int().min(1).max(30).default(8), documentId: z.string().optional(), rrfK: z.coerce.number().int().min(1).max(200).default(60) });
+export const searchInput = z.object({ query: z.string().trim().min(1).max(4000), topK: z.coerce.number().int().min(1).max(30).default(8), documentId: z.string().optional(), rrfK: z.coerce.number().int().min(1).max(200).default(60), mode: z.enum(['hybrid', 'semantic', 'keyword']).default('hybrid'), rerank: z.boolean().default(true) });

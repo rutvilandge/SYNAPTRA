@@ -6,6 +6,7 @@ import { retrieveHybrid, type RetrievedPassage } from '../services/retrieval.js'
 import { draftGroundedAnswer } from '../services/gemini.js';
 import { verifyClaim } from '../services/groq.js';
 import { routeParam } from '../middleware/auth.js';
+import { chunkPages } from '../services/chunking.js';
 
 export const ragRouter = Router({ mergeParams: true });
 
@@ -13,9 +14,22 @@ ragRouter.post('/search', async (request, response, next) => {
   try {
     const parsed = searchInput.safeParse(request.body);
     if (!parsed.success) return response.status(400).json({ error: { code: 'INVALID_QUERY', message: parsed.error.issues[0]?.message ?? 'Enter a search query.' } });
-    const { results, diagnostics } = await retrieveHybrid(routeParam(request, 'workspaceId'), parsed.data.query, { topK: parsed.data.topK, rrfK: parsed.data.rrfK, ...(parsed.data.documentId ? { documentId: parsed.data.documentId } : {}) });
+    const { results, diagnostics } = await retrieveHybrid(routeParam(request, 'workspaceId'), parsed.data.query, { topK: parsed.data.topK, rrfK: parsed.data.rrfK, mode: parsed.data.mode, rerank: parsed.data.rerank, ...(parsed.data.documentId ? { documentId: parsed.data.documentId } : {}) });
     response.json({ results, diagnostics });
   } catch (error) { next(error); }
+});
+
+const chunkPreviewInput = z.object({
+  text: z.string().trim().min(1).max(20_000),
+  chunkSize: z.coerce.number().int().min(300).max(3000),
+  chunkOverlap: z.coerce.number().int().min(0).max(800),
+}).refine(({ chunkSize, chunkOverlap }) => chunkOverlap < chunkSize, { message: 'Chunk overlap must be smaller than chunk size.', path: ['chunkOverlap'] });
+
+ragRouter.post('/chunk-preview', (request, response) => {
+  const parsed = chunkPreviewInput.safeParse(request.body);
+  if (!parsed.success) return response.status(400).json({ error: { code: 'INVALID_CHUNK_SETTINGS', message: parsed.error.issues[0]?.message ?? 'Check the chunk settings.' } });
+  const chunks = chunkPages([{ pageNumber: null, text: parsed.data.text }], parsed.data.chunkSize, parsed.data.chunkOverlap);
+  return response.json({ chunks: chunks.map(({ ordinal, text }) => ({ ordinal, length: text.length, text })), settings: { chunkSize: parsed.data.chunkSize, chunkOverlap: parsed.data.chunkOverlap } });
 });
 
 const conversationInput = z.object({ conversationId: z.string().optional(), question: z.string().trim().min(1).max(8000), topK: z.coerce.number().int().min(1).max(20).default(8) });

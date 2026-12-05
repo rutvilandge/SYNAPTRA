@@ -133,7 +133,8 @@ SYNAPTRA brings together:
 7.  Optional cross-encoder reranking.
 8.  Gemini-powered answer generation.
 9.  Source-linked citations and evidence inspection.
-10. Evaluation tools for retrieval and answer quality.
+10. A retrieval playground for comparing methods and previewing chunks.
+11. Evaluation tools for retrieval and answer quality.
 
 ### Project status
 
@@ -151,6 +152,7 @@ which remains an external setup step for the project owner.
   Document ingestion              PDF, DOCX and TXT pipeline implemented
   Embeddings and vector storage   Gemini 768D vectors in Neon pgvector
   Hybrid retrieval                Semantic + PostgreSQL full-text + RRF
+  Retrieval playground            Tunable methods, ranks, scores and chunk previews
   Reranking                       Optional Cohere adapter; disabled by default
   Grounded AI chat                Gemini generation with corrective retrieval
   Citation verification           Groq claim verifier and passage-linked sources
@@ -253,6 +255,20 @@ Combine semantic and keyword search results.
 -   Remove duplicate passages.
 -   Preserve retrieval diagnostics.
 -   Return a configurable number of candidates.
+
+### Retrieval Playground
+
+The authenticated dashboard provides a workspace-scoped interface for
+comparing retrieval against indexed documents.
+
+-   Select semantic, keyword, or hybrid retrieval.
+-   Set the result count (Top-K).
+-   Tune the RRF constant when using hybrid retrieval.
+-   Compare semantic and keyword ranks, scores, and source passages.
+-   Request reranking when a reranking provider has been configured.
+-   Preview chunk boundaries with sample text, size, and overlap values.
+-   Previewing chunks does not change existing indexed documents; apply
+    different ingestion settings by reindexing those documents.
 
 ### 6. Reranking
 

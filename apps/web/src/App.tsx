@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import {
@@ -6,9 +6,8 @@ import {
   CircleHelp, FileText, Fingerprint, GitBranch, Layers3, Menu,
   Quote, ScanSearch, Search, ShieldCheck, Sparkles, Workflow, X,
 } from 'lucide-react';
-import { AuthProvider, useAuth } from './auth/AuthContext';
-import { AuthPage } from './auth/AuthPage';
-import { WorkspaceApp } from './app/WorkspaceApp';
+const AuthRoute = lazy(() => import('./auth/AuthRoute'));
+const ProtectedWorkspace = lazy(() => import('./app/ProtectedWorkspace'));
 
 const features = [
   { n: '01', icon: FileText, title: 'Intelligent ingestion', body: 'Bring PDFs, notes, and reports together. Preserve document structure so the details stay findable.' },
@@ -158,12 +157,6 @@ function LandingPage() {
   return <><a className="skip-link" href="#main">Skip to content</a><div id="top"><Header /></div><main id="main"><Hero /><ProductPreview /><FeatureSection /><PipelineSection /><Architecture /><TrustSection /><FinalCTA /></main><Footer /></>;
 }
 
-function ProtectedWorkspace() {
-  const { user, loading } = useAuth();
-  if (loading) return <main className="auth-state">Restoring your session…</main>;
-  return user ? <WorkspaceApp /> : <Navigate to="/auth" replace />;
-}
-
 export default function App() {
-  return <AuthProvider><Routes><Route path="/" element={<LandingPage />} /><Route path="/auth" element={<AuthPage />} /><Route path="/app/*" element={<ProtectedWorkspace />} /><Route path="*" element={<Navigate to="/" replace />} /></Routes></AuthProvider>;
+  return <Suspense fallback={<main className="auth-state" aria-live="polite">Loading SYNAPTRA…</main>}><Routes><Route path="/" element={<LandingPage />} /><Route path="/auth" element={<AuthRoute />} /><Route path="/app/*" element={<ProtectedWorkspace />} /><Route path="*" element={<Navigate to="/" replace />} /></Routes></Suspense>;
 }
