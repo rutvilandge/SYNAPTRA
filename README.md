@@ -1,4 +1,4 @@
-::: {align="center"}
+<div align="center">
 # 🧠 SYNAPTRA
 
 ### Search Smarter. Trust Deeper.
@@ -9,55 +9,55 @@ Turn scattered documents into searchable knowledge. Explore information
 with hybrid retrieval, ask questions with context-aware AI, and trace
 generated answers back to their source evidence.
 
-`<br/>`{=html}
+<br/>
 
-`<a href="https://github.com/rutvilandge/SYNAPTRA">`{=html}
-`<img src="https://img.shields.io/badge/GitHub-rutvilandge%2FSYNAPTRA-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub repository" />`{=html}
-`</a>`{=html}
-`<img src="https://img.shields.io/badge/Status-In%20Development-E9A0B2?style=for-the-badge" alt="Project status" />`{=html}
-`<img src="https://img.shields.io/badge/License-MIT-8B9B82?style=for-the-badge" alt="MIT license" />`{=html}
+<a href="https://github.com/rutvilandge/SYNAPTRA">
+<img src="https://img.shields.io/badge/GitHub-rutvilandge%2FSYNAPTRA-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub repository" />
+</a>
+<img src="https://img.shields.io/badge/Status-In%20Development-E9A0B2?style=for-the-badge" alt="Project status" />
+<img src="https://img.shields.io/badge/License-MIT-8B9B82?style=for-the-badge" alt="MIT license" />
 
-`<br/>`{=html}`<br/>`{=html}
+<br/><br/>
 
 **A modern RAG workspace designed around retrieval quality, transparent
 evidence, and trustworthy answers.**
-:::
+</div>
 
 ------------------------------------------------------------------------
 
-::: {align="center"}
+<div align="center">
 ## Technology Stack
 
 ### Frontend
 
-`<img src="https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB" />`{=html}
-`<img src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white" />`{=html}
-`<img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" />`{=html}
-`<img src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" />`{=html}
-`<img src="https://img.shields.io/badge/Motion-FFFFFF?style=flat-square&logo=framer&logoColor=black" />`{=html}
-`<img src="https://img.shields.io/badge/Lucide-111827?style=flat-square&logo=lucide&logoColor=white" />`{=html}
+<img src="https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB" />
+<img src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white" />
+<img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" />
+<img src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" />
+<img src="https://img.shields.io/badge/Motion-FFFFFF?style=flat-square&logo=framer&logoColor=black" />
+<img src="https://img.shields.io/badge/Lucide-111827?style=flat-square&logo=lucide&logoColor=white" />
 
 ### Backend & Data
 
-`<img src="https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white" />`{=html}
-`<img src="https://img.shields.io/badge/Express-000000?style=flat-square&logo=express&logoColor=white" />`{=html}
-`<img src="https://img.shields.io/badge/Prisma-2D3748?style=flat-square&logo=prisma&logoColor=white" />`{=html}
-`<img src="https://img.shields.io/badge/Neon_PostgreSQL-00E599?style=flat-square&logo=postgresql&logoColor=111827" />`{=html}
-`<img src="https://img.shields.io/badge/pgvector-336791?style=flat-square&logo=postgresql&logoColor=white" />`{=html}
-`<img src="https://img.shields.io/badge/Zod-3E67B1?style=flat-square&logo=zod&logoColor=white" />`{=html}
+<img src="https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white" />
+<img src="https://img.shields.io/badge/Express-000000?style=flat-square&logo=express&logoColor=white" />
+<img src="https://img.shields.io/badge/Prisma-2D3748?style=flat-square&logo=prisma&logoColor=white" />
+<img src="https://img.shields.io/badge/Neon_PostgreSQL-00E599?style=flat-square&logo=postgresql&logoColor=111827" />
+<img src="https://img.shields.io/badge/pgvector-336791?style=flat-square&logo=postgresql&logoColor=white" />
+<img src="https://img.shields.io/badge/Zod-3E67B1?style=flat-square&logo=zod&logoColor=white" />
 
 ### AI & Retrieval
 
-`<img src="https://img.shields.io/badge/Google_Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white" />`{=html}
-`<img src="https://img.shields.io/badge/RAG-Evidence--Grounded-BA7890?style=flat-square" />`{=html}
-`<img src="https://img.shields.io/badge/Hybrid_Search-Semantic%20%2B%20Keyword-748B78?style=flat-square" />`{=html}
+<img src="https://img.shields.io/badge/Google_Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white" />
+<img src="https://img.shields.io/badge/RAG-Evidence--Grounded-BA7890?style=flat-square" />
+<img src="https://img.shields.io/badge/Hybrid_Search-Semantic%20%2B%20Keyword-748B78?style=flat-square" />
 
 ### Authentication & Deployment
 
-`<img src="https://img.shields.io/badge/Neon_Auth-00E599?style=flat-square&logo=neon&logoColor=111827" />`{=html}
-`<img src="https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white" />`{=html}
-`<img src="https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white" />`{=html}
-:::
+<img src="https://img.shields.io/badge/Neon_Auth-00E599?style=flat-square&logo=neon&logoColor=111827" />
+<img src="https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white" />
+<img src="https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white" />
+</div>
 
 ------------------------------------------------------------------------
 
@@ -1952,7 +1952,7 @@ pricing, limits, and licensing terms.
 
 ------------------------------------------------------------------------
 
-::: {align="center"}
+<div align="center">
 ## SYNAPTRA
 
 ### Search Smarter. Trust Deeper.
@@ -1962,7 +1962,7 @@ pricing, limits, and licensing terms.
 Built with React, TypeScript, Neon PostgreSQL, and Google Gemini.
 
 [Repository](https://github.com/rutvilandge/SYNAPTRA)
-:::
+</div>
 
 ------------------------------------------------------------------------
 
@@ -2308,3 +2308,4 @@ Search based on meaning represented through vector embeddings.
 
 An isolated collaboration or knowledge boundary for documents and
 related resources.
+
