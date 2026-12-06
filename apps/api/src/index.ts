@@ -10,14 +10,15 @@ import { workspaceRouter } from './routes/workspaces.js';
 import { documentsRouter } from './routes/documents.js';
 import { ragRouter } from './routes/rag.js';
 import { evaluationRouter } from './routes/evaluations.js';
+import { authRouter } from './routes/auth.js';
 
 export const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 const deploymentOrigin = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined;
-const allowedOrigins = new Set([env.WEB_ORIGIN, deploymentOrigin].filter((origin): origin is string => Boolean(origin)));
-app.use(cors({ origin: (origin, callback) => callback(null, !origin || allowedOrigins.has(origin)), credentials: false, methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'], allowedHeaders: ['Content-Type', 'Authorization', 'X-Workspace-Id'] }));
+const allowedOrigins = new Set([env.WEB_ORIGIN, 'https://synaptra-chi.vercel.app', deploymentOrigin].filter((origin): origin is string => Boolean(origin)));
+app.use(cors({ origin: (origin, callback) => callback(null, !origin || allowedOrigins.has(origin)), credentials: true, methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'], allowedHeaders: ['Content-Type', 'X-Workspace-Id'] }));
 app.use(express.json({ limit: '1mb' }));
 app.use('/api', rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: 'draft-8', legacyHeaders: false }));
 
@@ -26,6 +27,7 @@ app.get('/api/health', (_request, response) => {
   response.status(200).json(body);
 });
 
+app.use('/api/auth', authRouter);
 app.use('/api/workspaces', requireAuth, workspaceRouter);
 app.use('/api/workspaces/:workspaceId/documents', requireAuth, requireWorkspaceMember, documentsRouter);
 app.use('/api/workspaces/:workspaceId', requireAuth, requireWorkspaceMember, ragRouter);

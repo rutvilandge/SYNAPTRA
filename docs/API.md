@@ -10,7 +10,15 @@ Local API: `http://localhost:4000/api`. The Vite development server proxies `/ap
 
 ## Authentication and access
 
-All workspace routes require a Neon Managed Better Auth bearer token. The API verifies the JWT against the configured Neon Auth JWKS and checks workspace membership before workspace-scoped routes. Enable Neon Managed Better Auth and set matching `NEON_AUTH_BASE_URL` and `VITE_NEON_AUTH_URL` values before using the workspace UI.
+Workspace routes require a valid SYNAPTRA session cookie and a matching workspace membership. The browser stores no bearer token or password; session cookies are HTTP-only and same-site.
+
+## Authentication routes
+
+- `POST /api/auth/signup` â€” create an account, starter workspace, and session (`{ name, email, password }`).
+- `POST /api/auth/signin` â€” verify credentials and create a session (`{ email, password }`).
+- `POST /api/auth/signout` â€” revoke the current session and clear its cookie.
+- `GET /api/auth/session` â€” restore the current user or return `{ user: null }`.
+- `PATCH /api/auth/profile` â€” update the signed-in user's display name.
 
 ## Workspace routes
 

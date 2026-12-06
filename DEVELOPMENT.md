@@ -28,4 +28,4 @@ The API validates server environment variables in `apps/api/src/config/env.ts`. 
 
 ## Integration gates
 
-Neon PostgreSQL and Gemini have local configuration. Neon Auth and any reranking service still need setup. The user requested Gemini for embeddings and generation; generation uses the current Interactions API. Never paste secrets into source files or commit them. Provider pricing and free-tier restrictions must be checked before enabling a service.
+Neon PostgreSQL and Gemini have local configuration. Authentication is owned by the API and PostgreSQL; optional reranking remains disabled until selected. The user requested Gemini for embeddings and generation; generation uses the current Interactions API. Never paste secrets into source files or commit them. Provider pricing and free-tier restrictions must be checked before enabling a service.

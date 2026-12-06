@@ -101,8 +101,9 @@ Instead of treating an AI response as an isolated answer, SYNAPTRA
 connects responses to retrieved source material. The application
 implements document ingestion, semantic search, keyword search, hybrid
 ranking, Gemini grounded generation, and citation inspection in one
-workspace. Authenticated use requires enabling Neon Managed Better Auth
-and configuring the actual branch Auth URL.
+workspace. Authentication is handled by SYNAPTRA's Express API and
+PostgreSQL-backed accounts and sessions. Passwords use salted scrypt hashes;
+browser sessions use random tokens in HTTP-only cookies.
 
 The product is built around a simple principle:
 
@@ -140,14 +141,14 @@ SYNAPTRA brings together:
 
 SYNAPTRA is implemented as a 16-phase React, Express, Neon, Prisma, and
 Gemini application. The production frontend and serverless API are
-deployed on Vercel. Workspace routes require Neon Managed Better Auth,
-which remains an external setup step for the project owner.
+deployed on Vercel. Workspace routes require an account created through the
+SYNAPTRA sign-up page.
 
   Area                            Current status
   ------------------------------- --------------------------------------------
   Product foundation              Implemented; lint, types, tests, build pass
   Premium landing page            Deployed with the pink-and-white theme
-  Authentication                  Code ready; waits for Neon Auth URL/activation
+  Authentication                  App-owned accounts and database-backed sessions
   Workspaces                      Implemented; requires authentication
   Document ingestion              PDF, DOCX and TXT pipeline implemented
   Embeddings and vector storage   Gemini 768D vectors in Neon pgvector
@@ -414,7 +415,7 @@ structure.
 ``` mermaid
 flowchart TB
     U[User] --> WEB[React + Vite Frontend]
-    WEB --> AUTH[Neon Auth]
+    WEB --> AUTH[SYNAPTRA Auth API]
     WEB --> API[Express API]
     API --> VALID[Zod Validation]
     VALID --> SERVICES[Application Services]
@@ -435,7 +436,7 @@ flowchart TB
   Vite              Frontend development and build tooling
   Express API       Server-side HTTP interface
   Zod               Request and environment validation
-  Neon Auth         Authentication integration
+  SYNAPTRA Auth     Password and session management
   Prisma            Typed database access and migrations
   Neon PostgreSQL   Relational application data
   pgvector          Vector storage and similarity retrieval
@@ -450,7 +451,7 @@ sequenceDiagram
     autonumber
     actor User
     participant Browser as React Frontend
-    participant Auth as Neon Auth
+    participant Auth as SYNAPTRA Auth API
     participant API as Express API
     participant Service as Application Service
     participant DB as Neon PostgreSQL
@@ -957,7 +958,7 @@ flowchart TD
   Express           HTTP API framework
   Zod               Runtime validation
   Neon PostgreSQL   Managed relational database
-  Neon Auth         Authentication integration
+  SYNAPTRA Auth     PostgreSQL accounts and sessions
   Prisma            ORM and schema migrations
   pgvector          Vector similarity search
   PostgreSQL FTS    Keyword search
@@ -1131,10 +1132,9 @@ GEMINI_API_KEY=""
                           access                  
   -----------------------------------------------------------------------
 
-Additional variables may be required by the actual Neon Auth
-integration, Vercel configuration, or selected document-storage
-implementation. Add them only after confirming the official integration
-requirements and code usage.
+`SESSION_TTL_DAYS` controls the maximum session lifetime and defaults to 30.
+Auth credentials and session records are stored in PostgreSQL; no external
+identity-provider URL or frontend secret is required.
 
 ### Environment safety
 
@@ -1377,12 +1377,11 @@ implemented schema. Update it whenever the Prisma data model changes.
 
 ### Authentication
 
-The frontend and backend integrate the official Neon Managed Better
-Auth SDK and JWT/JWKS verification. The owner must enable Managed Better
-Auth and provide the branch Auth URL before live authentication can work.
-
-The application should use the official SDK and supported configuration
-for the selected framework and deployment environment.
+The Express API owns sign-up, sign-in, sign-out, session restoration, and
+profile updates. Passwords use salted scrypt hashes. Session tokens are
+random, stored only as SHA-256 hashes, and delivered to the browser in
+HTTP-only, same-site cookies. The API checks the session and workspace
+membership on every protected request.
 
 Expected user flows:
 
@@ -1400,7 +1399,7 @@ Expected user flows:
 flowchart TD
     A[Visitor opens application] --> B{Authenticated session?}
     B -- No --> C[Sign in or sign up]
-    C --> D[Neon Auth]
+    C --> D[SYNAPTRA Auth API]
     D --> E{Authentication successful?}
     E -- No --> F[Display safe error]
     E -- Yes --> G[Create or restore session]
@@ -1467,7 +1466,7 @@ Complete this table from the implemented route files.
                    code                          code           
 
   Authentication   Managed by     Session and    Yes            Verify
-                   Neon Auth      identity                      
+                   Local auth     identity                      
                    integration                                  
 
   Documents        Confirm from   Document       Yes            Verify
@@ -1582,7 +1581,7 @@ flowchart TB
     BUILD --> FRONT[React + Vite Frontend]
     BUILD --> API[Vercel Serverless API]
     FRONT --> API
-    API --> AUTH[Neon Auth]
+    API --> AUTH[PostgreSQL-backed auth sessions]
     API --> DB[(Neon PostgreSQL)]
     DB --> VECTOR[pgvector]
     API --> GEMINI[Google Gemini API]
@@ -1613,11 +1612,11 @@ Configure production values for:
 -   `DIRECT_URL`
 -   `GEMINI_API_KEY`
 -   `GROQ_API_KEY`
--   Neon Auth settings required by the implemented integration.
+-   `SESSION_TTL_DAYS` (optional; defaults to 30).
 
 Database and AI variables are configured in Vercel Preview and
-Production. Add `NEON_AUTH_BASE_URL` and `VITE_NEON_AUTH_URL` after the
-owner enables Managed Better Auth; no Auth URL is currently configured.
+Production. Authentication uses the existing database connection and does
+not require an identity-provider URL.
 
 #### Database
 

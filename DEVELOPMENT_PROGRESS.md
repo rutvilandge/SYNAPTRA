@@ -1,12 +1,12 @@
 # Development progress
 
-The implementation covers all 16 planned phases, with authentication and authenticated end-to-end workflows still gated on the project owner's Neon Managed Better Auth URL. The latest retrieval playground changes are pushed and deployed. No Auth URL is present in local or Vercel environments.
+SYNAPTRA now uses application-managed email/password authentication backed by Neon PostgreSQL. The project does not depend on Neon Auth. Registration, login, session restoration, logout, and starter-workspace creation were smoke-tested against the configured database.
 
 | Phase | Status | Verified result |
 |---|---|---|
 | 1. Project foundation | COMPLETE | TypeScript workspaces, shared contracts, Zod configuration, lint/test/build commands, Vercel serverless adapter. |
 | 2. Premium landing page | COMPLETE | Responsive cream/pink editorial design, document workspace hero, repaired product preview, no materials grid or circular network illustration. |
-| 3. Authentication | WAITING FOR NEON AUTH URL | Official `@neon/auth` 0.8.2 client, sign-up/sign-in/sign-out/reset/session UI, JWT/JWKS API checks and protected routes are implemented. Managed Better Auth is not enabled/configured in environments yet. |
+| 3. Authentication | IMPLEMENTED AND LIVE-DB SMOKE-TESTED | App-owned password hashing, HTTP-only session cookies, database sessions, protected API routes, sign-up/sign-in/sign-out, session restoration, and account profile updates. Password reset requires an email delivery provider and is not currently available. |
 | 4. Onboarding and workspaces | IMPLEMENTED; AUTH-GATED | Workspace creation, listing, rename, membership, profile, and onboarding paths are implemented; live use depends on Phase 3. |
 | 5. Database and Prisma | COMPLETE | Prisma ORM 7.10.1 with Neon serverless adapter, direct URL for migrations, no pending migrations, live connection and pgvector verified. |
 | 6. Document ingestion | IMPLEMENTED; AUTH-GATED | PDF/DOCX/TXT validation, extraction, chunking, storage, retries, deduplication, and activity logs. Full authenticated upload test awaits Phase 3. |
@@ -31,9 +31,9 @@ The implementation covers all 16 planned phases, with authentication and authent
 - `npm run db:deploy`: completed with no pending migrations; no reset or data deletion was performed.
 - `npm run check:integrations`: Neon connected, pgvector enabled, Gemini embeddings returned 768 dimensions, structured Gemini generation passed with allowed citation IDs, and Groq auth/model check passed.
 - Production deployment `dpl_6kbvvJtXMfJT8whuRFpYHCwqZSdd` is Ready; authenticated Vercel CLI checks returned the landing page and health payload `{"status":"ok","service":"SYNAPTRA"}`.
-- The production Vercel project currently has `DATABASE_URL`, `DIRECT_URL`, `GEMINI_API_KEY`, and `GROQ_API_KEY`; `NEON_AUTH_BASE_URL` and `VITE_NEON_AUTH_URL` are absent.
+- Production auth uses the existing database configuration and requires no external auth-provider URL or client-side secrets.
 - `README.md` is 2,317 lines, above the 700-line requirement.
 
-## Remaining external gate
+## Remaining authentication limitation
 
-Enable Managed Better Auth for the Neon branch and provide its actual Auth URL. Then configure `NEON_AUTH_BASE_URL` and `VITE_NEON_AUTH_URL` in local root `.env`, and in Vercel Preview/Production, add localhost and production origins as Neon trusted domains, and run actual registration, login, logout, reset, session, protected-route, and authenticated RAG tests. Do not substitute the database URL for the Auth URL.
+Password reset is unavailable until an email delivery provider and verified sender are configured. Authentication no longer depends on Neon Auth.

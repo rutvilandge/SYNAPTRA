@@ -4,7 +4,7 @@
 
 SYNAPTRA is an npm workspaces monorepo with three TypeScript projects:
 
-- `apps/web`: React, Vite, React Router, and Neon Auth browser client.
+- `apps/web`: React, Vite, and React Router.
 - `apps/api`: Express routes and middleware, compiled to a Vercel Node serverless function.
 - `packages/shared`: shared contracts and service types.
 
@@ -12,7 +12,7 @@ SYNAPTRA is an npm workspaces monorepo with three TypeScript projects:
 
 ## Authentication and access control
 
-The browser uses `@neon/auth` Managed Better Auth and sends its session token as a bearer token to the API. The API verifies JWTs using the Neon Auth JWKS and checks workspace membership before workspace-scoped operations. Auth code is implemented, but the Neon branch has not yet provided an Auth URL; authenticated workflows are unavailable until `VITE_NEON_AUTH_URL` and `NEON_AUTH_BASE_URL` are configured.
+The API owns email/password authentication. Passwords are stored as salted scrypt hashes, and session tokens are stored as SHA-256 hashes and delivered in HTTP-only, same-site cookies. Workspace routes validate the session and membership on every request.
 
 ## Database
 
@@ -30,4 +30,4 @@ For chat, retrieved passages are sent to Gemini's Interactions API for schema-co
 
 The deployed app runs as Vercel static output plus serverless API in one project. Requests are stateless; generated Prisma code is included in the API function bundle. Uploaded source bytes are stored in PostgreSQL, not on local Vercel disk.
 
-Production health and provider/database connectivity have been verified. End-to-end authenticated user workflows remain pending Neon Managed Better Auth activation and an Auth URL from the project owner.
+Production health and provider/database connectivity have been verified. Authentication uses the existing PostgreSQL database and requires no external identity-provider setup.

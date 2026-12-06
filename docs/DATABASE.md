@@ -4,7 +4,7 @@
 
 The application uses the supplied Neon PostgreSQL project. Prisma ORM 7 generates a typed client into `apps/api/src/generated/prisma`; the API uses `@prisma/adapter-neon` with the pooled `DATABASE_URL`. Prisma CLI migrations use `DIRECT_URL` through root `prisma.config.ts`.
 
-The schema covers users (keyed by the Neon Auth subject), workspaces and memberships, documents and chunks, conversations and messages, citations, retrieval records, evaluation datasets/runs, and activity logs. Document chunks store `vector(768)` embeddings. Migrations enable pgvector, create an HNSW cosine index, and add a GIN full-text index.
+The schema covers users and password hashes, expiring auth sessions, workspaces and memberships, documents and chunks, conversations and messages, citations, retrieval records, evaluation datasets/runs, and activity logs. Document chunks store `vector(768)` embeddings. Migrations enable pgvector, create an HNSW cosine index, and add a GIN full-text index.
 
 The configured database connected successfully. The integration check confirmed pgvector and the existing application/migration tables. `npm run db:deploy` reported no pending migrations; it did not reset or delete data.
 
@@ -13,7 +13,7 @@ The configured database connected successfully. The integration check confirmed 
 - `DATABASE_URL`: pooled Neon URL used by Prisma Client in serverless API requests.
 - `DIRECT_URL`: direct Neon URL used for migrations and administrative Prisma CLI commands.
 
-Both are ignored in local `.env` files and set as sensitive Vercel Production and Preview values. Keep them server-side. `NEON_AUTH_BASE_URL` and `VITE_NEON_AUTH_URL` are still missing until Managed Better Auth is enabled for the Neon branch.
+Both are ignored in local `.env` files and set as sensitive Vercel Production and Preview values. Keep them server-side. Authentication adds `passwordHash` to users and stores only hashed, expiring session tokens in `AuthSession`.
 
 ## Search and isolation
 

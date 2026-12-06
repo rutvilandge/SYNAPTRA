@@ -1,37 +1,35 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { authClient } from './client';
 
 export interface SignedInUser {
   id: string;
   email: string;
   name: string;
-  image?: string | null;
 }
 
 interface AuthContextValue {
   user: SignedInUser | null;
   loading: boolean;
   error: string | null;
-  configured: boolean;
   signIn(email: string, password: string): Promise<void>;
   signUp(name: string, email: string, password: string): Promise<void>;
   signOut(): Promise<void>;
-  resetPassword(email: string): Promise<void>;
   updateProfile(name: string): Promise<void>;
   refresh(): Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
-const messageOf = (error: unknown) => error instanceof Error ? error.message : 'Authentication could not be completed.';
 
-function throwIfAuthError(result: unknown) {
-  if (!result || typeof result !== 'object' || !('error' in result)) return;
-  const error = result.error;
-  if (!error) return;
-  const message = typeof error === 'object' && error !== null && 'message' in error && typeof error.message === 'string'
-    ? error.message
-    : 'Neon Auth could not complete the request.';
-  throw new Error(message);
+async function authRequest<T>(path: string, body?: unknown, method?: string): Promise<T> {
+  const init: RequestInit = {
+    method: method ?? (body === undefined ? 'GET' : 'POST'),
+    credentials: 'include',
+    ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  };
+  const response = await fetch(`/api/auth${path}`, init);
+  if (response.status === 204) return undefined as T;
+  const data = await response.json() as T & { error?: { message?: string } };
+  if (!response.ok) throw new Error(data.error?.message ?? 'Authentication could not be completed.');
+  return data;
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -40,50 +38,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    if (!authClient) { setUser(null); setLoading(false); return; }
     try {
-      const result = await authClient.getSession();
-      throwIfAuthError(result);
-      setUser(result.data?.user ? result.data.user as SignedInUser : null);
+      const result = await authRequest<{ user: SignedInUser | null }>('/session');
+      setUser(result.user);
       setError(null);
-    } catch (cause) { setError(messageOf(cause)); setUser(null); }
-    finally { setLoading(false); }
+    } catch (cause) {
+      setUser(null);
+      setError(cause instanceof Error ? cause.message : 'Could not restore your session.');
+    } finally { setLoading(false); }
   }, []);
 
   useEffect(() => { void refresh(); }, [refresh]);
 
   const signIn = useCallback(async (email: string, password: string) => {
-    if (!authClient) throw new Error('Neon Auth is not configured for this application yet.');
-    const result = await authClient.signIn.email({ email, password });
-    throwIfAuthError(result);
+    await authRequest('/signin', { email, password });
     await refresh();
   }, [refresh]);
   const signUp = useCallback(async (name: string, email: string, password: string) => {
-    if (!authClient) throw new Error('Neon Auth is not configured for this application yet.');
-    const result = await authClient.signUp.email({ name, email, password, callbackURL: `${window.location.origin}/app` });
-    throwIfAuthError(result);
+    await authRequest('/signup', { name, email, password });
     await refresh();
   }, [refresh]);
   const signOut = useCallback(async () => {
-    if (authClient) {
-      const result = await authClient.signOut();
-      throwIfAuthError(result);
-    }
+    await authRequest('/signout', {});
     setUser(null);
   }, []);
-  const resetPassword = useCallback(async (email: string) => {
-    if (!authClient) throw new Error('Neon Auth is not configured for this application yet.');
-    const result = await authClient.requestPasswordReset({ email, redirectTo: `${window.location.origin}/auth?flow=reset` });
-    throwIfAuthError(result);
-  }, []);
   const updateProfile = useCallback(async (name: string) => {
-    if (!authClient) throw new Error('Neon Auth is not configured for this application yet.');
-    const result = await authClient.updateUser({ name });
-    throwIfAuthError(result);
+    await authRequest('/profile', { name }, 'PATCH');
     await refresh();
   }, [refresh]);
 
-  const value = useMemo(() => ({ user, loading, error, configured: Boolean(authClient), signIn, signUp, signOut, resetPassword, updateProfile, refresh }), [user, loading, error, signIn, signUp, signOut, resetPassword, updateProfile, refresh]);
+  const value = useMemo(() => ({ user, loading, error, signIn, signUp, signOut, updateProfile, refresh }), [user, loading, error, signIn, signUp, signOut, updateProfile, refresh]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

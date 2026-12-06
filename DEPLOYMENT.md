@@ -25,9 +25,7 @@ Production and Preview currently contain these names as sensitive values:
 - `GEMINI_API_KEY` — server-side embedding and grounded answer generation.
 - `GROQ_API_KEY` — server-side citation claim verification.
 
-Neon Auth is not activated yet. Once Managed Better Auth is enabled for the Neon branch, add the actual URL as both `NEON_AUTH_BASE_URL` (API) and `VITE_NEON_AUTH_URL` (Vite frontend) in local root `.env` and in Vercel Preview and Production. The `VITE_` value is the public Auth endpoint only; never put database or model credentials in a `VITE_` variable.
-
-Add `http://localhost:5173` and `https://synaptra-chi.vercel.app` as trusted origins in the Neon Auth project. Add the desired Vercel preview origin pattern if preview authentication is needed.
+Authentication uses the existing PostgreSQL project. `SESSION_TTL_DAYS` is optional and defaults to 30. Password hashes and session-token hashes stay in the database; cookies are HTTP-only and secure in production.
 
 ## Database deployment safety
 
@@ -37,4 +35,4 @@ Prisma migrations are tracked under `prisma/migrations`. `npm run db:deploy` use
 
 Use the authenticated Vercel CLI to inspect deployments and request the production page and `/api/health`. Health reports process status only; it does not prove Auth or user-facing workflows. `npm run check:integrations` verifies database access, pgvector, Gemini embedding and answer generation, and Groq model access from a configured local environment.
 
-Sign-up, sign-in, sign-out, password reset, session persistence, uploads, dashboard, and RAG require Neon Auth configuration and a real test account before they can be verified end to end.
+Sign-up, sign-in, sign-out, session persistence, uploads, dashboard, and RAG should be verified against the deployed API. Email-based password recovery is not enabled because no email delivery provider is configured.
