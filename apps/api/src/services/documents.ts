@@ -1,10 +1,17 @@
 import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
 import mammoth from 'mammoth';
 import { DocumentStatus } from '../generated/prisma/enums.js';
 import { prisma } from '../db/client.js';
 import { env } from '../config/env.js';
 import { chunkPages, type TextPage } from './chunking.js';
 import { embedTexts } from './gemini.js';
+
+// pdf-parse 1.x is CommonJS and runs its bundled local fixture when loaded via
+// ESM's synthetic default import (module.parent is then unset). Load it through
+// Node's CommonJS resolver so production uploads never try to open that fixture.
+const require = createRequire(import.meta.url);
+const pdfParse = require('pdf-parse') as typeof import('pdf-parse');
 
 export type SupportedDocumentType = 'application/pdf' | 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' | 'text/plain';
 
@@ -23,7 +30,6 @@ export function validateFile(name: string, mimeType: string, data: Buffer): Supp
 
 async function extract(type: SupportedDocumentType, data: Buffer): Promise<{ pages: TextPage[]; pageCount: number | null }> {
   if (type === 'application/pdf') {
-    const { default: pdfParse } = await import('pdf-parse');
     const parsed = await pdfParse(data, { max: 500 });
     if (!parsed.text.trim()) throw new Error('No readable text was found in this PDF. Scanned image PDFs are not supported yet.');
     const pageTexts = parsed.text.split('\f');
